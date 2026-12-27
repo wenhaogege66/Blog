@@ -18,16 +18,13 @@ export interface BlogPost {
   readingTime: number;
 }
 
-export interface BlogPostMeta {
-  slug: string;
-  title: string;
-  date: string;
-  excerpt: string;
-  tags: string[];
-  author: string;
-  image?: string;
-  published: boolean;
-  readingTime: number;
+export type BlogPostMeta = Omit<BlogPost, "content">;
+
+// Approximate reading speed separately for Chinese and space-delimited text.
+function estimateMinutes(content: string) {
+  const han = content.match(/\p{Script=Han}/gu)?.length ?? 0;
+  const words = content.replace(/\p{Script=Han}/gu, " ").match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
+  return Math.max(1, Math.ceil(han / 400 + words / 200));
 }
 
 const postsDirectory = path.join(process.cwd(), "content/posts");
@@ -42,6 +39,7 @@ export function getPostSlugs(): string[] {
 export function getPostBySlug(slug: string): BlogPost | null {
   try {
     const realSlug = slug.replace(/\.md$/, "");
+    if (!realSlug || /[/\\]/.test(realSlug)) return null;
     const fullPath = path.join(postsDirectory, `${realSlug}.md`);
     
     if (!fs.existsSync(fullPath)) {
@@ -51,19 +49,21 @@ export function getPostBySlug(slug: string): BlogPost | null {
     const fileContents = fs.readFileSync(fullPath, "utf8");
     const { data, content } = matter(fileContents);
 
-    // Calculate reading time (approximate)
-    const words = content.split(/\s+/).length;
-    const readingTime = Math.ceil(words / 200); // 200 words per minute
+    if (data.published !== undefined && data.published !== true) return null;
+    const readingTime = Number.isFinite(data.readingTime) && data.readingTime > 0
+      ? Math.ceil(data.readingTime)
+      : estimateMinutes(content);
 
     return {
       slug: realSlug,
       title: data.title || "",
-      date: data.date || "",
+      date: data.date instanceof Date ? data.date.toISOString().slice(0, 10) : data.date || "",
       excerpt: data.excerpt || "",
-      tags: data.tags || [],
+      tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
       author: data.author || "wenhaogege",
-      image: data.image,
-      published: data.published ?? true,
+      image: data.image && (!data.image.startsWith("/") || fs.existsSync(path.join(process.cwd(), "public", data.image)))
+        ? data.image : "/afterglow.jpg",
+      published: true,
       content,
       readingTime,
     };
@@ -78,10 +78,12 @@ export function getAllPosts(): BlogPostMeta[] {
   const posts = slugs
     .map((slug) => getPostBySlug(slug))
     .filter((post): post is BlogPost => post !== null && post.published)
-    .sort((post1, post2) => (post1.date > post2.date ? -1 : 1));
+    .sort((a, b) => b.date.localeCompare(a.date) || b.slug.localeCompare(a.slug));
 
   // Return only metadata, not full content
-  return posts.map(({ ...meta }) => meta);
+  return posts.map(({ slug, title, date, excerpt, tags, author, image, published, readingTime }) =>
+    ({ slug, title, date, excerpt, tags, author, image, published, readingTime })
+  );
 }
 
 export function getPostsByTag(tag: string): BlogPostMeta[] {
@@ -91,13 +93,11 @@ export function getPostsByTag(tag: string): BlogPostMeta[] {
   );
 }
 
-export function getAllTags(): { tag: string; count: number }[] {
-  const allPosts = getAllPosts();
+export function getAllTags(allPosts = getAllPosts()): { tag: string; count: number }[] {
   const tagCounts: Record<string, number> = {};
 
   allPosts.forEach((post) => {
-    post.tags.forEach((tag) => {
-      const normalizedTag = tag.toLowerCase();
+    new Set(post.tags.map((tag) => tag.toLowerCase())).forEach((normalizedTag) => {
       tagCounts[normalizedTag] = (tagCounts[normalizedTag] || 0) + 1;
     });
   });
@@ -110,7 +110,7 @@ export function getAllTags(): { tag: string; count: number }[] {
 export async function markdownToHtml(markdown: string): Promise<string> {
   const result = await remark()
     .use(remarkGfm) // GitHub Flavored Markdown
-    .use(remarkHtml, { sanitize: false })
+    .use(remarkHtml)
     .process(markdown);
 
   return result.toString();

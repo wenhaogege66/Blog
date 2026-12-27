@@ -1,0 +1,160 @@
+.archive-page {
+  min-height: 85vh;
+  padding-block: clamp(110px, 10vw, 152px) clamp(70px, 8vw, 125px);
+  color: var(--ink);
+}
+.archive-return {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.archive-return:hover, .archive-entries a:is(:hover,:focus-visible) h2,
+.archive-entries a:is(:hover,:focus-visible) svg {
+  color: var(--accent);
+}
+.archive-masthead {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  margin: clamp(20px, 3vw, 44px) 0 28px;
+}
+.archive-kicker {
+  font: 600 12px/1.2 var(--mono);
+  letter-spacing: .18em;
+  color: var(--accent);
+}
+.archive-masthead h1 {
+  font-size: clamp(44px, 6vw, 76px);
+  font-weight: 700;
+  letter-spacing: -.045em;
+  line-height: 1.1;
+  margin: 14px 0 32px;
+}
+.archive-masthead h1 span { color: var(--accent); }
+.archive-sky {
+  width: min(65%, 590px);
+  height: clamp(128px, 16vw, 198px);
+  background: url("/afterglow-small.webp") center 22% / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black 28% 76%, transparent),
+    linear-gradient(transparent, black 17% 84%, transparent);
+  mask-composite: intersect;
+}
+[data-theme="light"] .archive-sky { background-image: url("/daybreak-small.webp"); }
+.archive-controls, .archive-search, .archive-topics, .archive-labels, .archive-empty button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.archive-controls {
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.archive-search {
+  min-width: 0;
+  width: min(100%, 380px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 16px;
+}
+.archive-search:focus-within { border-color: var(--accent); outline: 1px solid var(--accent); }
+.archive-search input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  border: none;
+  background: transparent;
+  outline: none;
+  color: var(--ink);
+  font: 400 16px/1.4 var(--sans);
+}
+.archive-search input::placeholder { color: var(--muted); font-size: 14px; }
+.archive-topics {
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 21px;
+}
+.archive-topics button {
+  cursor: pointer;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 36px;
+  padding: 6px 12px;
+  font: 500 13px/1.4 var(--mono);
+  overflow-wrap: anywhere;
+}
+.archive-topics button span { margin-left: 3px; font-size: 11px; }
+.archive-topics button:hover { border-color: var(--muted); color: var(--ink); }
+.archive-topics button[aria-pressed=true] {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 54%, transparent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.archive-entries {
+  margin: 36px 0 0;
+  border-top: 1px solid var(--line);
+  padding: 0;
+  list-style: none;
+}
+.archive-entries a {
+  display: grid;
+  grid-template-columns: minmax(120px, 17%) minmax(0, 1fr) 28px;
+  align-items: start;
+  gap: 18px;
+  padding: clamp(28px, 3.2vw, 48px) 0;
+  border-bottom: 1px solid var(--line);
+  color: inherit;
+}
+.archive-entries svg { margin-top: 5px; color: var(--muted); }
+.archive-info, .archive-labels {
+  display: flex;
+  font: 400 13px/1.6 var(--mono);
+  color: var(--muted);
+}
+.archive-info { flex-direction: column; gap: 6px; margin-top: 6px; }
+.archive-info time { color: var(--ink); }
+.archive-labels { flex-wrap: wrap; gap: 3px 14px; font-size: 12px; }
+.archive-entry { max-width: 810px; overflow-wrap: anywhere; }
+.archive-entry h2 {
+  font-size: clamp(21px, 2.2vw, 28px);
+  line-height: 1.45;
+  font-weight: 650;
+  letter-spacing: -.02em;
+  text-wrap: pretty;
+}
+.archive-entry p {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.8;
+  margin: 11px 0 15px;
+}
+.archive-empty {
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  padding: 72px 0;
+  color: var(--muted);
+}
+.archive-empty button {
+  cursor: pointer;
+  color: var(--accent);
+  min-height: 44px;
+  gap: 6px;
+}
+@media (max-width: 700px) {
+  .archive-entries a { grid-template-columns: 1fr auto; gap: 12px; }
+  .archive-info { flex-direction: row; gap: 16px; margin: 0; }
+  .archive-entry { grid-area: 2 / 1 / auto / -1; }
+  .archive-entries svg { width: 20px; height: 20px; margin: 0; }
+  .archive-topics button { font-size: 12px; padding-inline: 10px; }
+  .archive-sky { width: 56%; min-width: 0; background-position: center 30%; }
+}

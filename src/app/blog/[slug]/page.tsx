@@ -1,174 +1,119 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Calendar, Clock, User, ArrowLeft, Tag, MessageSquare } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUp, Clock3, Github } from "lucide-react";
 import Link from "next/link";
 import { getPostBySlug, getRelatedPosts, getAllPosts } from "@/lib/blog";
-import { Badge } from "@/components/ui/badge";
-import BlogCard from "@/components/blog-card";
-import NeonButton from "@/components/ui/neon-button";
-import GiscusComments from "@/components/ui/giscus-comments";
 import MarkdownRenderer from "@/components/ui/markdown-renderer";
+import { Contents, Discussion } from "./reading-tools";
+import "./markdown.css";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateStaticParams() {
-  const posts = getAllPosts();
-  return posts.map((post) => ({
-    slug: post.slug,
-  }));
+export function generateStaticParams() {
+  return getAllPosts().map(({ slug }) => ({ slug }));
 }
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = getPostBySlug(slug);
-  
-  if (!post) {
-    return {
-      title: "Post Not Found",
-    };
-  }
+  if (!post) notFound();
 
+  const url = `/blog/${encodeURIComponent(post.slug)}`;
+  const title = post.title;
+  const description = post.excerpt;
+  const images = ["/afterglow.jpg"];
   return {
-    title: post.title,
-    description: post.excerpt,
+    title,
+    description,
+    alternates: { canonical: url },
+    authors: [{ name: post.author }],
+    keywords: post.tags,
     openGraph: {
-      title: post.title,
-      description: post.excerpt,
+      title, description, url, images,
       type: "article",
       publishedTime: post.date,
       authors: [post.author],
       tags: post.tags,
     },
+    twitter: { card: "summary_large_image", title, description, images },
   };
+}
+
+// Some early entries repeat the frontmatter title as a Markdown heading.
+// Keep original files and any additional headings intact.
+function withoutRepeatedTitle(content: string, title: string) {
+  const firstHeading = content.match(/^\s*#\s+([^\n]+)\n/);
+  const normalize = (s: string) => s.replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
+  if (firstHeading && normalize(title) === normalize(firstHeading[1])) {
+    return content.slice(firstHeading[0].length);
+  }
+  return content;
 }
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
   const post = getPostBySlug(slug);
-  
-  if (!post) {
-    notFound();
-  }
+  if (!post) notFound();
 
-  const relatedPosts = getRelatedPosts(slug);
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-  };
+  const relatedPosts = getRelatedPosts(post.slug);
+  const attribution = post.title.match(/^（AI自己搓的）/)?.[0] || "";
+  const headline = post.title.slice(attribution.length);
+  const english = !/\p{Script=Han}/u.test(headline);
 
   return (
-    <div className="min-h-screen bg-background pt-24 pb-16">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Back Button */}
-        <Link href="/blog" className="inline-flex items-center gap-2 text-cyan-400 hover:text-cyan-300 transition-colors mb-8">
-          <ArrowLeft className="w-4 h-4" />
-          Back to Blog
-        </Link>
-
-        {/* Article Header */}
-        <article className="mb-16">
-          <header className="mb-8">
-            <h1 className="text-4xl sm:text-5xl font-bold mb-6 bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent">
-              {post.title}
-            </h1>
-            
-            <div className="flex flex-wrap items-center gap-6 text-muted-foreground mb-6">
-              <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4" />
-                <span>{formatDate(post.date)}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4" />
-                <span>{post.readingTime} min read</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <User className="w-4 h-4" />
-                <span>{post.author}</span>
-              </div>
-            </div>
-
-            {/* Tags */}
-            {post.tags.length > 0 && (
-              <div className="flex items-center gap-2 mb-6">
-                <Tag className="w-4 h-4 text-cyan-400" />
-                <div className="flex flex-wrap gap-2">
-                  {post.tags.map((tag) => (
-                    <Badge
-                      key={tag}
-                      variant="secondary"
-                      className="bg-cyan-500/10 text-cyan-400 border-cyan-500/20"
-                    >
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <p className="text-xl text-muted-foreground leading-relaxed">
-              {post.excerpt}
-            </p>
-          </header>
-
-          {/* Article Content */}
-          <MarkdownRenderer content={post.content} />
-        </article>
-
-        {/* Comments Section */}
-        <section className="border-t border-cyan-500/20 pt-16 mb-16">
-          <div className="flex items-center gap-3 mb-8">
-            <MessageSquare className="w-6 h-6 text-cyan-400" />
-            <h2 className="text-2xl font-bold text-cyan-400">
-              Comments
-            </h2>
+    <main id="main" className="reader-page wrap">
+      <Link prefetch={false} href="/blog" className="reader-back">
+        <ArrowLeft size={16} aria-hidden /> 全部文章
+      </Link>
+      <article className="reader-article">
+        <header className="reader-heading">
+          <div className="reader-meta">
+            <time dateTime={post.date}>{post.date.replaceAll("-", ".")}</time>
+            <span><Clock3 size={14} aria-hidden />{post.readingTime} 分钟</span>
+            <span>{post.author}</span>
           </div>
-          <p className="text-muted-foreground mb-6">
-            欢迎在下方留言讨论!评论需要GitHub账号,也可以点赞表示支持 👍
-          </p>
-          <GiscusComments className="mt-8" />
-        </section>
-
-        {/* Related Posts */}
-        {relatedPosts.length > 0 && (
-          <section className="border-t border-cyan-500/20 pt-16">
-            <h2 className="text-2xl font-bold mb-8 text-cyan-400">
-              Related Posts
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {relatedPosts.map((relatedPost, index) => (
-                <BlogCard
-                  key={relatedPost.slug}
-                  {...relatedPost}
-                  index={index}
-                />
+          <h1>
+            {attribution && <small>{attribution}</small>}
+            <span lang={english ? "en" : "zh-CN"}>{headline}</span>
+          </h1>
+          {post.tags.length > 0 && (
+            <div className="reader-tags">
+              {post.tags.map((tag) => (
+                <Link prefetch={false} key={tag} href={`/blog?tag=${encodeURIComponent(tag)}`}>#{tag}</Link>
               ))}
             </div>
-          </section>
-        )}
-
-        {/* Call to Action */}
-        <div className="text-center mt-16 pt-16 border-t border-cyan-500/20">
-          <h3 className="text-2xl font-bold mb-4 text-cyan-400">
-            Enjoyed this post?
-          </h3>
-          <p className="text-muted-foreground mb-6">
-            Check out more posts or get in touch to discuss your projects.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <NeonButton href="/blog" variant="secondary">
-              More Posts
-            </NeonButton>
-            <NeonButton href="/contact" variant="primary">
-              Get In Touch
-            </NeonButton>
-          </div>
+          )}
+        </header>
+        <Contents key={post.slug} />
+        <div className="reader-body" lang={english ? "en" : "zh-CN"}>
+          <MarkdownRenderer content={withoutRepeatedTitle(post.content, headline)} />
         </div>
+      </article>
+      <div className="reader-end">
+        <a href="#main"><ArrowUp size={16} aria-hidden /> 回到顶部</a>
+        <Link prefetch={false} href="/#contact">联系我 <ArrowRight size={16} aria-hidden /></Link>
       </div>
-    </div>
+      {relatedPosts.length > 0 && (
+        <section className="reader-related">
+          <h2>继续阅读</h2>
+          {relatedPosts.map(({ slug, title }) => (
+            <Link prefetch={false} key={slug} href={`/blog/${encodeURIComponent(slug)}`}>
+              {title}<ArrowRight size={18} aria-hidden />
+            </Link>
+          ))}
+        </section>
+      )}
+      <section className="reader-discussion" id="discussion">
+        <h2>留言</h2>
+        <p>用 GitHub 账号参与讨论，也可以直接去
+          <a href="https://github.com/wenhaogege66/Blog/discussions">
+            <Github size={15} aria-hidden /> GitHub 讨论区
+          </a>。
+        </p>
+        <Discussion />
+      </section>
+    </main>
   );
 }
