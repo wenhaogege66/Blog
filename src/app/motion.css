@@ -32,6 +32,30 @@
       from { object-position:50% 23%; }
       to { object-position:50% 68%; }
     }
+    @keyframes trace-year {
+      from { background-size:100% 0; }
+      to { background-size:100% 100%; }
+    }
+    @keyframes year-emphasis {
+      0%, 100% { color:var(--ink); }
+      32%, 67% { color:var(--paper); }
+    }
+    /* Each chronological entry measures its own passage through the centre.
+       The line unwinds when scrolling back to a more recent year. */
+    @media (min-width:901px) {
+      .journey section { view-timeline-name:--milestone; }
+      .journey section::before {
+        background:linear-gradient(var(--paper),var(--paper)) top/100% 0 no-repeat var(--line);
+        animation:trace-year linear both;
+        animation-timeline:--milestone;
+        animation-range:entry-crossing 44% exit-crossing 48%;
+      }
+      .journey time {
+        animation:year-emphasis linear both;
+        animation-timeline:--milestone;
+        animation-range:cover;
+      }
+    }
     .section-title { animation:chapter linear; animation-timeline:view(); animation-range:entry 0% cover 25%; }
     .feature:not(:has(dialog[open])) {
       transform-origin:50% 0;

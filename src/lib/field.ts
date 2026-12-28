@@ -1,7 +1,7 @@
 /** A travelling surface of light with a second, deeper layer of stars. */
 export type FieldFrame = {
   time:number; x:number; y:number; scroll:number;
-  beam:string; after:string; scene:string;
+  beam:string; after:string; scene:string; scale:number;
 };
 
 const vertex = `#version 300 es
@@ -160,7 +160,7 @@ function webGLField(gl:WebGL2RenderingContext):Painter | null {
     draw(f) {
       const w=canvas.width,h=canvas.height;
       if (w===0 || h===0) return;
-      const ratioValue=w/Math.max(1,canvas.clientWidth);
+      const ratioValue=f.scale;
       const columns=Math.min(430,Math.max(130,Math.floor(w/ratioValue/3.9)));
       const lines=w/h<.85?36:56;
       gl.viewport(0,0,w,h);

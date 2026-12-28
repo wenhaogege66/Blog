@@ -60,7 +60,7 @@
   mask-image:radial-gradient(ellipse 57% 144% at 0% 49%,#000,transparent 99%);
 }
 .life-scene::after { background:linear-gradient(90deg,#0007,transparent 60%),linear-gradient(0deg,#030615b6,transparent 26%); }
-.life-scene h1 { position:relative; width:fit-content; padding-right:.28em; }
+.life-scene h1 { font-family:"Kaiti SC","STKaiti","KaiTi",var(--serif); position:relative; width:fit-content; padding-right:.28em; }
 .life-scene h1::before {
   content:""; position:absolute; z-index:-1; height:.235em; inset:auto 0 .07em -4%;
   background:linear-gradient(90deg,#bb1824,#ef552c); transform:rotate(-3deg);

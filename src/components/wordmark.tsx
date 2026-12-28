@@ -1,19 +1,4 @@
-import Image from "next/image";
-import type { Scene } from "@/lib/scenes";
-
-export default function Wordmark({scene}:{scene:Scene["key"]}) {
-  if (scene==="blade") return <Image className="brush-type" src="/art/type.webp" unoptimized width={1344} height={448} alt=""/>;
-  if (scene==="titan") return (
-    <svg className="stone-type" viewBox="0 0 650 113" fill="currentColor" focusable="false" aria-hidden>
-      <defs>
-        <linearGradient id="marble" x2="0" y2="1">
-          <stop stopColor="currentColor"/><stop offset=".62" stopColor="currentColor"/>
-          <stop offset="1" stopColor="var(--vein)"/>
-        </linearGradient>
-      </defs>
-      <text x="0" y="99" textLength="647" lengthAdjust="spacingAndGlyphs" fontWeight="bold" fontSize="136" fill="url(#marble)">WENHAO</text>
-    </svg>
-  );
+export default function Wordmark() {
   // Custom letterforms, drawn on a 100-unit cap height.
   return (
     <svg className="wenhao-type" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 651 110" fill="currentColor" aria-hidden="true" focusable="false">
@@ -32,14 +17,6 @@ export default function Wordmark({scene}:{scene:Scene["key"]}) {
       <use href="#wh-mast" className="type-shadow" x="-2.5" y="2.5" />
       <use href="#wh-mast" className="type-shadow-two" x="2" y="-1" />
       <use href="#wh-mast"/>
-      {scene==="spider" && (
-        <>
-          <defs><pattern id="screen-dots" width="4" height="4" patternUnits="userSpaceOnUse">
-            <circle cx="1" cy="1" r="1.05" fill="#c91450" />
-          </pattern></defs>
-          <use href="#wh-mast" fill="url(#screen-dots)" opacity=".48"/>
-        </>
-      )}
       <g clipPath="url(#wh-scan)"><use href="#wh-mast" className="type-slice"/></g>
       <g clipPath="url(#wh-noise)"><use href="#wh-mast" className="type-slice-two"/></g>
     </svg>

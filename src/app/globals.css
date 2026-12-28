@@ -6,6 +6,7 @@
 @import "./hobbies.css";
 @import "./covers.css";
 @import "./motion.css";
+@import "./story.css";
 
 :root {
   color-scheme: dark;

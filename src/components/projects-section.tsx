@@ -1,6 +1,6 @@
 import { ArrowUpRight, Github } from "lucide-react";
 import Image from "next/image";
-import SectionTitle from "./section-title";
+import ChapterHead from "./chapter-head";
 import MedeoReel from "./medeo-reel";
 
 const projects = [
@@ -81,10 +81,12 @@ export function ProjectGrid({ preview=false }: {preview?:boolean}) {
 
 export default function ProjectsSection() {
   return (
-    <section id="projects" className="wrap home-block">
-      <SectionTitle title="精选项目" caption="SELECTED WORK" href="/projects" label="全部项目" />
-      <MedeoSection home />
-      <ProjectGrid preview />
+    <section id="projects" className="chapter" data-chapter="spider">
+      <ChapterHead index={1} />
+      <div className="wrap chapter-body">
+        <MedeoSection home />
+        <ProjectGrid preview />
+      </div>
     </section>
   );
 }

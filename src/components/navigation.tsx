@@ -3,16 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Github, Menu, Moon, Sun, X } from "lucide-react";
+import { ArrowUpRight, Github, Menu, Moon, Pause, Play, Sun, X } from "lucide-react";
 import { useTheme } from "@/contexts/theme-context";
 
 const links = [
   { name: "首页", id: "home", path: "/#home" },
   { name: "项目", id: "projects", path: "/projects" },
+  { name: "关于我", id: "about", path: "/#about" },
   { name: "经历", id: "experience", path: "/experience" },
   { name: "爱好", id: "hobbies", path: "/#hobbies" },
   { name: "生活", id: "life", path: "/life" },
-  { name: "关于我", id: "about", path: "/#about" },
 ];
 
 function Mark() {
@@ -31,32 +31,59 @@ export default function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const menu = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, still, toggleMotion } = useTheme();
+  const motionLabel = still ? "播放动效" : "暂停动效";
   const label = theme === "dark" ? "切到白天" : "切到夜晚";
 
   useEffect(() => {
-    const sections = ["home", "projects", "about", "hobbies", "life", "contact"].map(id => document.getElementById(id));
+    const sections = home
+      ? ["home", "projects", "about", "hobbies", "life", "contact"].map(id => document.getElementById(id)).filter((el): el is HTMLElement => !!el)
+      : [];
     let frame = 0;
+    let remeasure = true;
+    let total = 0;
+    let positions: number[] = [];
+    let displayed = "";
+    let pinned: boolean | undefined;
     function update() {
       frame = 0;
       const { scrollY, innerHeight } = window;
-      const total = document.documentElement.scrollHeight - innerHeight;
+      if (remeasure) {
+        total = document.documentElement.scrollHeight - innerHeight;
+        positions = sections.map(s => s.getBoundingClientRect().top + scrollY - innerHeight * .5);
+        remeasure = false;
+      }
       header.current?.style.setProperty("--read", String(total > 0 ? Math.min(1, Math.max(0, scrollY / total)) : 0));
-      setScrolled(scrollY > 40);
+      if (pinned !== (scrollY > 40)) {
+        pinned = scrollY > 40;
+        setScrolled(pinned);
+      }
       if (home) {
-        const current = sections.filter(s => s && s.getBoundingClientRect().top < innerHeight * .34).pop();
-        setActive(total - scrollY < 3 ? "contact" : current?.id ?? "home");
+        let index = 0;
+        while (index+1 < positions.length && positions[index+1] <= scrollY) index++;
+        const id = total - scrollY < 3 ? "contact" : sections[index]?.id ?? "home";
+        if (id !== displayed) {
+          displayed = id;
+          setActive(id);
+        }
       }
     }
     function scroll() { if (!frame) frame = requestAnimationFrame(update); }
+    function measure() { remeasure = true; scroll(); }
     if (home && location.hash === "#blog") history.replaceState(history.state, "", location.pathname + location.search);
+    const size = new ResizeObserver(measure);
+    size.observe(document.body);
+    sections.forEach(section => size.observe(section));
     update();
-    window.addEventListener("scroll", scroll, { passive: true });
-    window.addEventListener("resize", scroll);
+    window.addEventListener("scroll", scroll, {passive:true});
+    window.addEventListener("resize", measure);
+    window.addEventListener("pageshow", measure);
     return () => {
       cancelAnimationFrame(frame);
+      size.disconnect();
       window.removeEventListener("scroll", scroll);
-      window.removeEventListener("resize", scroll);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("pageshow", measure);
     };
   }, [home, path]);
 
@@ -95,7 +122,7 @@ export default function Navigation() {
         </button>
         <nav id="sections" aria-label="主导航" className={open ? "nav-list open" : "nav-list"}>
           {links.map(({name,id,path:href}) => (
-            <Link key={id} href={href} prefetch={false}
+            <Link key={id} href={home && (id==="projects" || id==="life") ? "/#"+id : href} prefetch={false}
               aria-current={id === current ? "location" : undefined}
               onClick={close}>{name}</Link>
           ))}
@@ -105,6 +132,9 @@ export default function Navigation() {
           <a aria-label="GitHub 个人主页" title="GitHub" className="icon-btn" href="https://github.com/wenhaogege66" target="_blank" rel="noopener noreferrer">
             <Github size={22} />
           </a>
+          <button className="icon-btn pause-fx with-js" type="button" onClick={toggleMotion} title={motionLabel} aria-label={motionLabel}>
+            {still ? <Play size={18} /> : <Pause size={18} />}
+          </button>
           <button className="icon-btn with-js" onClick={toggleTheme} title={label} aria-label={label}>
             <Sun size={22} className="day-icon" /><Moon size={21} className="night-icon" />
           </button>

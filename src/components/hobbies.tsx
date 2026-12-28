@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, Clapperboard, Gamepad2, Maximize2, Tv, type LucideIcon } from "lucide-react";
+import ChapterHead from "./chapter-head";
 import { stillPath } from "@/lib/scenes";
 import { MediaViewer, useViewer, two, type Frame } from "./media-viewer";
 
@@ -91,14 +92,9 @@ function Pick({title,icon:Icon,collection,kind}:PickProps) {
 
 export default function Hobbies() {
   return (
-    <section className="wrap home-block" id="hobbies">
-      <div className="section-title">
-        <div>
-          <p className="kicker" lang="en">AFTER HOURS</p>
-          <h2>生活爱好</h2>
-        </div>
-      </div>
-      <div className="interests">
+    <section className="chapter" id="hobbies" data-chapter="blade">
+      <ChapterHead index={3} />
+      <div id="interests" className="interests wrap chapter-body">
         <Bookcase />
         <Pick title="电影" kind="film" icon={Clapperboard} collection={films} />
         <Pick title="动漫" kind="anime" icon={Tv} collection={series} />

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { MapPin } from "lucide-react";
 import { useState } from "react";
-import SectionTitle from "./section-title";
+import ChapterHead from "./chapter-head";
 
 const languages = [
   { id: "zh-CN", label: "中文" },
@@ -68,9 +68,9 @@ export default function AboutSection() {
   const english = language === "en";
 
   return (
-    <section id="about" className="about home-block">
-      <div className="wrap">
-        <SectionTitle title="关于我" caption="ABOUT ME" href="/experience" label="完整经历" />
+    <section id="about" className="about chapter" data-chapter="titan">
+      <ChapterHead index={2} />
+      <div id="biography" className="wrap chapter-body">
         <div className="about-layout" lang={language}>
           <figure className="portrait">
             <Image src="/life/coast.webp" alt={english ? "Wenhao wearing sunglasses on the coast of Zhoushan" : "戴着墨镜站在舟山海边的文豪"} unoptimized width={1080} height={1440} />

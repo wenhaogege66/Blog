@@ -2,7 +2,7 @@
 
 **做自己人生的甲方**
 
-这是我的个人主页。首页的四个场景可以点击缩略图切换，手机上可以左右滑动。用键盘选中缩略图后，按左右方向键、Home 或 End 切换。右侧按钮控制动效。白天和夜晚模式可在导航栏切换。
+首页从《赛博朋克：边缘行者》第一季开始。向下滚动，依次经过《蜘蛛侠》的项目区、《进击的巨人》的个人介绍和《鬼灭之刃》的生活爱好与相册。往上滚动可以沿原路返回。滚轮、触控板、竖向滑动和键盘翻页都使用浏览器的原生滚动。导航栏可以暂停动效、切换日夜模式。
 
 ## 本地预览
 
@@ -28,14 +28,33 @@ pnpm start --hostname 127.0.0.1 --port 3197
 
 | 页面 | 内容从哪里来 |
 | --- | --- |
-| `/` | `src/components/hero-section.tsx`、`about-section.tsx`、`contact-section.tsx` |
-| `/#about` | `src/components/about-section.tsx` 维护中英文自述、座右铭与荣誉 |
-| `/#hobbies` | `src/components/hobbies.tsx` 维护书架、电影、动漫和游戏 |
+| `/` | `src/app/page.tsx` 安排浏览顺序，`hero-section.tsx` 是开场，`chapter-head.tsx` 维护另外三幕的标题与入口 |
+| `/#projects`、`/#medeo` | 项目开场、Medeo 介绍和官网截图，后接三个开源项目 |
+| `/#about`、`/#biography` | `src/components/about-section.tsx` 维护中英文自述、座右铭与荣誉 |
+| `/#hobbies`、`/#interests` | `src/components/hobbies.tsx` 维护书架、电影、动漫和游戏 |
 | `/projects` | `projects-section.tsx` 维护 ONE2X 实习和六个开源项目，`medeo-reel.tsx` 维护截图、顺序与出处 |
 | `/experience` | `experience-section.tsx` 按年份倒序排列 |
-| `/life` | `src/lib/photos.ts` 维护相册，`life-section.tsx` 的 `previewIds` 选出首页的四张照片 |
+| `/#life`、`/life` | `src/lib/photos.ts` 维护相册，`life-section.tsx` 的 `previewIds` 选出首页的四张照片 |
 
-首页使用静态剧照和独立的实时光效。场景、用色与出处在 `src/lib/scenes.ts`，主画面在 `public/visuals/`，题字在 `src/components/wordmark.tsx`。`src/lib/field.ts` 用 WebGL 2 绘制粒子，在没有 WebGL 的浏览器上回退到 Canvas 2D。页面支持系统的减少动态效果设置，滚动离开首屏或隐藏页面时停止持续绘制。主题与动效偏好保存在本机。首页场景只在当前标签页记忆。
+### 滚动与画面
+
+- `src/components/story-stage.tsx` 根据各节在文档中的位置显示画面。首屏之后只在滚动、尺寸变化、偏好变更等事件发生时更新绘制。切换自述语言、旋转手机或从子页返回时，布局变化会触发重新测量。
+- `src/lib/chapters.ts` 计算进度、暗度和三条分界线。SVG 描边与 CSS 裁切共用坐标。两幕相接时，两幅静态画面同时可见。正文滚入视野后，衬底自动变暗。
+- `src/lib/scenes.ts` 维护剧照、光效用色和出处，`src/app/story.css` 负责分镜和章节样式。原图位于 `public/visuals/`，首页字标见 `src/components/wordmark.tsx`。
+- `src/lib/scene-lights.ts` 在四幕之间共享一张画布。`src/lib/field.ts` 用 WebGL 2 绘制光点，在 WebGL 不可用时回退到 Canvas 2D。系统要求减少动态效果或用户暂停时，保留章节切换，移除装饰转场。主题与动效偏好存在本机，场景只由滚动位置决定。
+
+使用支持直接运行 TypeScript 的 Node.js 版本（本机用 Node.js 26）执行 `pnpm test:scroll` 可检查正反向进度、长短文案重排、遮罩与描边对齐。日常开发仍使用上面的命令。
+
+### 交互设计参考
+
+| 参考项目 | 在这个站点的取舍 |
+| --- | --- |
+| [Jonathan Jesni 的作品站](https://github.com/Jonathan-Jesni/portfolio-ver-2/blob/main/components/StackTransitions.tsx) | 文字有视差，测量用的章节容器保持稳定。同一位置来回滚动会落在同一幅构图。 |
+| [Codrops · Seam Transitions](https://github.com/codrops/SeamTransitions) | 转场交界有自己的造型。项目、经历和爱好分别使用漫画闪电、碎石与余烬、水波。 |
+| [Drei · ScrollControls](https://github.com/pmndrs/drei/blob/master/src/web/ScrollControls.tsx) | 把进度映射到各段自己的范围，正文长度变化后也能准确定位。 |
+| [Brittany Chiang 的作品站](https://github.com/bchiang7/v4) | 大幅动效留在章节之间，读项目、履历时让文字与图片占据主要视野。 |
+
+### 素材与旧链接
 
 更换图片时同步维护 [素材清单](CREDITS.md) 和页脚所用的 `src/lib/credits.json`。替换首页四幅主画面或 Medeo 截图后，可运行 `pnpm previews` 重新生成缩略图。书封、剧照、相册和产品截图均可放大，用左右方向键或手势切换，按 Escape 关闭。
 
