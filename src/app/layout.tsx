@@ -6,35 +6,39 @@ import { ThemeProvider } from "@/contexts/theme-context";
 import Navigation from "@/components/navigation";
 import ContactSection from "@/components/contact-section";
 
-const title = "Wenhao · 文豪的个人博客";
-const description = "我是 Wenhao，研究时序推荐，开发学习工具和有游戏感的应用。这里收集了我的公开项目、技术文章和生活片段。";
+const title = "文豪 Wenhao · 个人主页";
+const description = "浙大计算机研究生，兼职给自己当甲方。这里有我在 ONE2X 参与的 Medeo、开源项目，还有一些比赛和旅行的照片。";
+const images = [{ url: "/art/rooftop.webp", width: 1200, height: 676, alt: "文豪和猫坐在杭州的天台上看晚霞" }];
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://wenhaogege.dpdns.org"),
-  title: { default: title, template: "%s · Wenhao" },
+  title: { default: title, template: "%s · 文豪 Wenhao" },
   description,
-  keywords: ["wenhaogege", "文豪", "Wenhao", "Full Stack Developer", "Next.js", "HarmonyOS", "ArkTS", "AI", "时序推荐", "软件工程"],
-  authors: [{ name: "wenhaogege", url: "https://github.com/wenhaogege66" }],
-  creator: "wenhaogege",
-  publisher: "wenhaogege",
+  authors: [{ name: "文豪", url: "https://github.com/wenhaogege66" }],
   openGraph: {
-    type: "website", locale: "zh_CN", url: "/", title, description,
-    siteName: "Wenhao", images: [{ url: "/afterglow.jpg", width: 1200, height: 630, alt: "月光下，天台上的开发者和猫" }],
+    type: "website", locale: "zh_CN", url: "/", title, description, siteName: "Wenhao", images,
   },
-  twitter: { card: "summary_large_image", title, description, images: ["/afterglow.jpg"] },
+  twitter: { card: "summary_large_image", title, description, images },
 };
 
-// Restore only an explicit choice. Never hide the page while React hydrates.
 const restoreTheme = "try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch{}";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN" data-theme="dark" suppressHydrationWarning>
-      <head><link rel="alternate" type="application/rss+xml" title="Wenhao" href="/feed.xml" /><script dangerouslySetInnerHTML={{ __html: restoreTheme }} /></head>
+      <head><script dangerouslySetInnerHTML={{ __html: restoreTheme }} /></head>
       <body>
-        <noscript><style>{".menu-trigger,.theme-switch,.bar-divider,.sky-controls,.archive-controls,.archive-topics,.reader-discussion button,.reader-body figcaption button{display:none!important}"}</style></noscript>
+        <noscript><style>{`
+          .with-js{display:none!important}
+          @media(max-width:830px) {
+            .mast{position:absolute}
+            .nav-list{display:flex;justify-content:space-between;gap:0;padding:5px var(--gutter)}
+            .nav-list a{padding:0;font-size:13px}
+            .hero-inner{padding-top:136px}
+          }
+        `}</style></noscript>
         <ThemeProvider>
-          <a href="#main" className="skip-link">跳转到正文</a>
+          <a href="#main" className="skip-link">跳到正文</a>
           <Navigation />
           {children}
           <ContactSection />

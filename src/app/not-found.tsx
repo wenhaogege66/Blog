@@ -3,11 +3,10 @@ import { ArrowLeft } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <main id="main" className="wrap subpage">
-      <div className="subhead">
-        <div><p>404 · NOT FOUND</p><h1>迷路了<span>.</span></h1></div>
-      </div>
-      <Link href="/" className="go-home"><ArrowLeft size={16} /> 回到首页</Link>
+    <main id="main" className="wrap not-found">
+      <p className="kicker">404</p>
+      <h1>纸飞机飞偏了。</h1>
+      <Link href="/" className="arrow-link"><ArrowLeft size={16} /> 回到首页</Link>
     </main>
   );
 }

@@ -1,0 +1,82 @@
+/* Content always starts readable. The native scroll timeline reverses on
+   ascent and leaves touch, trackpad and keyboard scrolling to the browser. */
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes scene-enter {
+    from { clip-path:polygon(0 0, 76% 0, 60% 100%, 0 100%); }
+    to { clip-path:polygon(0 0, 125% 0, 100% 100%, 0 100%); }
+  }
+  @keyframes slide-title {
+    from { opacity:.5; translate:0 16px; }
+    to { opacity:1; translate:0; }
+  }
+  @keyframes frame-in {
+    from { opacity:.7; translate:5px 0; }
+    to { opacity:1; translate:0; }
+  }
+  .scene-image { animation:scene-enter .65s var(--ease); }
+  .scene-info > :is(h1,.kicker) { animation:slide-title .6s var(--ease); }
+  .reel-screen img, .viewer-image img { animation:frame-in .3s var(--ease); }
+  @supports (animation-timeline:view()) {
+    @keyframes chapter {
+      from { translate:-24px 30px; opacity:.9; }
+      to { translate:0; opacity:1; }
+    }
+    @keyframes stage {
+      from { transform:perspective(1000px) rotateX(8deg) scale(.94); }
+      to { transform:perspective(1000px) rotateX(0) scale(1); }
+    }
+    @keyframes fly-in {
+      from { translate:0 var(--lift,46px); opacity:.9; }
+      to { translate:0; opacity:1; }
+    }
+    @keyframes fan {
+      from { translate:var(--offset) 42px; rotate:var(--roll); scale:.88; }
+      to { translate:0; rotate:0deg; scale:1; }
+    }
+    @keyframes depth {
+      from { transform:translateY(0) scale(1); }
+      to { transform:translateY(17%) scale(1.12); }
+    }
+    @keyframes crop {
+      from { object-position:50% 23%; }
+      to { object-position:50% 68%; }
+    }
+    .section-title { animation:chapter linear; animation-timeline:view(); animation-range:entry 0% cover 25%; }
+    .feature:not(:has(dialog[open])) {
+      transform-origin:50% 0;
+      animation:stage linear;
+      animation-timeline:view();
+      animation-range:entry 0% cover 32%;
+    }
+    .project:nth-child(3n+2), .panel:nth-child(even) { --lift:86px; }
+    .project:nth-child(3n), .panel:nth-child(3n) { --lift:124px; }
+    .project, .panel, .journey section, .bio, .album-grid .photo {
+      animation:fly-in linear;
+      animation-timeline:view();
+      animation-range:entry 0% cover 28%;
+    }
+    .still-strip .photo:nth-child(1) { --offset:70%; --roll:12deg; }
+    .still-strip .photo:nth-child(2) { --offset:22%; --roll:7deg; }
+    .still-strip .photo:nth-child(3) { --offset:-22%; --roll:-7deg; }
+    .still-strip .photo:nth-child(4) { --offset:-70%; --roll:-12deg; }
+    .still-strip .photo {
+      animation:fan linear;
+      animation-timeline:view();
+      animation-range:entry 0% cover 38%;
+    }
+    .portrait img { animation:crop linear; animation-timeline:view(); animation-range:cover; }
+    /* Count from the viewport edge, independent of the anchor offset for the fixed nav. */
+    .scene-cover { view-timeline-name:--cover; view-timeline-inset:0; }
+    .scene-cover .scene-image {
+      animation:scene-enter .65s var(--ease),depth linear;
+      animation-timeline:auto,--cover;
+      animation-range:normal, exit 0% exit 100%;
+    }
+    @media (max-width:960px) {
+      .still-strip .photo:nth-child(odd) { --offset:21%; }
+      .still-strip .photo:nth-child(even) { --offset:-21%; }
+      .panel,.project { --lift:34px!important; }
+    }
+    .hero:has([data-still=true]) ~ * :is(.section-title,.feature,.project,.panel,.bio,.portrait img,.photo) { animation:none; }
+  }
+}

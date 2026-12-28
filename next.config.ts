@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  devIndicators: false,
+  async redirects() {
+    // Old links still lead to Wenhao, but no articles are served.
+    return [{ source: "/blog/:path*", destination: "/", permanent: false }];
+  },
 };
 
 export default nextConfig;

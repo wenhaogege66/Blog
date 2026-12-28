@@ -1,182 +1,62 @@
-# Wenhao's Personal Blog 🚀
+# 你好，我是文豪
 
-A modern, interactive personal blog built with Next.js 14, showcasing my journey as a full-stack developer, projects, and personal experiences.
+浙大计算机研究生，兼职给自己当甲方。
 
-![Next.js](https://img.shields.io/badge/Next.js-15.5.0-black?style=flat-square&logo=next.js)
-![React](https://img.shields.io/badge/React-19.1.0-blue?style=flat-square&logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&logo=typescript)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38B2AC?style=flat-square&logo=tailwind-css)
+这是我的个人主页。红纸飞机从杭州的天台出发，经过漫画里的城市、石墙和海浪，串起我做过的项目、走过的路和相册。
 
-## ✨ Features
+## 本地预览
 
-### 🎨 Modern Design
-- **Dark Theme**: Cyberpunk-inspired design with neon accents
-- **Smooth Animations**: Framer Motion powered transitions and interactions
-- **3D Graphics**: Three.js integration for immersive backgrounds
-- **Responsive Layout**: Mobile-first design that works on all devices
+使用 Node.js 20 或更新版本，包管理器使用项目指定的 pnpm。
 
-### 📸 Personal Touch
-- **Photo Gallery**: Interactive lightbox gallery showcasing personal moments, anime favorites, and travel memories
-- **About Section**: Comprehensive profile with skills, experience, and interests
-- **Project Showcase**: GitHub integration displaying my latest work
-- **Blog Posts**: Markdown/MDX support for writing technical articles
-
-### ⚡ Performance
-- **Next.js 15 App Router**: Latest routing and rendering features
-- **Image Optimization**: Automatic image compression and lazy loading
-- **Static Generation**: Pre-rendered pages for lightning-fast loads
-- **SEO Optimized**: Proper meta tags and structured data
-
-### 🎯 Interactive Elements
-- **Cursor Effects**: Custom cursor trail and click ripples
-- **Scroll Animations**: Elements animate into view as you scroll
-- **Smooth Scrolling**: Enhanced scroll behavior for better UX
-- **Back to Top**: Quick navigation button
-
-## 🛠️ Tech Stack
-
-### Frontend
-- **Framework**: Next.js 15.5.0 with App Router
-- **UI Library**: React 19.1.0
-- **Language**: TypeScript 5
-- **Styling**: Tailwind CSS 4 + shadcn/ui components
-- **Animations**: Framer Motion 12
-- **3D Graphics**: Three.js + React Three Fiber
-
-### Content Management
-- **Format**: Markdown/MDX
-- **Parser**: gray-matter for frontmatter
-- **Processing**: remark + rehype plugins
-- **Syntax Highlighting**: rehype-highlight
-
-### Development Tools
-- **Package Manager**: pnpm
-- **Linting**: ESLint
-- **Type Checking**: TypeScript strict mode
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js 20+
-- pnpm (recommended) or npm
-
-### Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/yourusername/blog.git
-cd blog
-
-# Install dependencies
-pnpm install
-
-# Run development server
+```sh
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to view the blog.
+开发版默认在 [localhost:3000](http://localhost:3000) 打开。检查并预览生产版本时，先停掉开发服务器，然后运行以下命令。
 
-### Build for Production
-
-```bash
-# Create optimized production build
+```sh
+pnpm lint
+pnpm exec tsc --noEmit
 pnpm build
-
-# Start production server
-pnpm start
+pnpm start --hostname 127.0.0.1 --port 3197
 ```
 
-## 📁 Project Structure
+生产预览在 [127.0.0.1:3197](http://127.0.0.1:3197) 打开。修改源文件后需要重新构建生产版。
 
-```
-/
-├── src/
-│   ├── app/                 # Next.js App Router pages
-│   │   ├── page.tsx        # Homepage
-│   │   ├── blog/           # Blog pages
-│   │   └── experience/     # Experience page
-│   ├── components/         # React components
-│   │   ├── ui/            # Reusable UI components
-│   │   ├── about-section.tsx
-│   │   ├── hero-section.tsx
-│   │   └── ...
-│   └── lib/               # Utility functions
-├── public/                # Static assets
-│   ├── personal/         # Personal photo gallery
-│   └── ...
-├── content/              # Markdown blog posts
-│   └── posts/
-└── CLAUDE.md            # AI assistant guidelines
-```
+## 页面和内容
 
-## 📝 Adding Content
+| 页面 | 内容从哪里来 |
+| --- | --- |
+| `/` | `src/components/hero-section.tsx`、`about-section.tsx`、`contact-section.tsx` |
+| `/projects` | `projects-section.tsx` 维护 ONE2X 实习和六个开源项目，`medeo-reel.tsx` 维护截图、顺序与出处 |
+| `/experience` | `experience-section.tsx` 按年份倒序排列 |
+| `/life` | `src/lib/photos.ts` 维护相册，`life-section.tsx` 的 `previewIds` 选出首页的四张照片 |
 
-### Blog Posts
+替换场景插图或 Medeo 截图后，运行 `pnpm previews` 重新生成片单和轮播用的小图。
 
-Create a new `.md` file in `content/posts/`:
+首页的城市、前景和题字在 `public/art/`。纸飞机由 `src/lib/flight.ts` 实时投影绘制，`rooftop.tsx` 控制视差和暂停。页面尊重系统的减少动态效果设置。大图可左右滑动或使用方向键，按 Escape 关闭。
 
-```markdown
----
-title: "Your Post Title"
-date: "2025-01-22"
-excerpt: "Brief description"
-tags: ["tag1", "tag2"]
-published: true
----
+原来的 `/#blog` 和 `/blog/…` 入口回到首页。历史 Markdown 文件留在 `content/posts/`，不会生成文章页、订阅源或列表接口。
 
-Your content here...
+## 补充生活照片
+
+将原片放在网站目录外。用一个独立的英文编号生成两份 WebP，脚本会按拍摄方向旋转，去掉照片元数据并拒绝覆盖已有文件。
+
+```sh
+pnpm photo "/path/to/photo.jpg" hangzhou-01
 ```
 
-### Personal Photos
+在 `src/lib/photos.ts` 的数组中按时间顺序补一行。示例中的最后一项是缩略图取景位置，默认居中。分类支持「旅行」「校园」「日常」。
 
-Add images to `public/personal/` and they'll automatically appear in the gallery on the About page.
+```ts
+shot("hangzhou-01", "研一", "日常", "杭州 · 雨后", "雨后桥边的倒影", "散步时拍的一张。", "50% 45%"),
+```
 
-## 🎨 Customization
+脚本会将大图和缩略图写到 `public/life/`。发布前检查画面中是否有不宜公开的证件、二维码、地址或人脸。原图目录 `source-media/` 仅供本地留存，不在静态站点或后续提交中。
 
-### Theme Colors
-Edit `tailwind.config.js` to customize the color scheme.
+## 资料说明
 
-### Components
-All components are in `src/components/` and can be modified independently.
+[Medeo 官网页面](https://www.medeo.app/)的五张截图采集于 2026 年 12 月。第六张是个人主页原先保留的早期界面。官网现有功能和个人实习职责分栏说明。[ONE2X 融资报道](https://finance.sina.com.cn/7x24/2025-12-05/doc-infzuerw8227620.shtml)采用 2025 年 12 月 A 轮完成后的累计口径。
 
-### Content Sections
-Edit section components in `src/components/` to customize layout and content.
-
-## 🌐 Deployment
-
-### Vercel (Recommended)
-This project is optimized for Vercel deployment:
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/yourusername/blog)
-
-### Manual Deployment
-1. Build the project: `pnpm build`
-2. Deploy the `.next` folder to your hosting provider
-3. Ensure Node.js 20+ is available on the server
-
-## 📄 License
-
-This project is open source and available under the [MIT License](LICENSE).
-
-## 🤝 Contributing
-
-Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/yourusername/blog/issues).
-
-## 👤 Author
-
-**Wenhao (wenhaogege)**
-- GitHub: [@yourusername](https://github.com/yourusername)
-- University: Zhejiang University (ZJU)
-- Graduation: 2026
-
-## 🙏 Acknowledgments
-
-- [Next.js](https://nextjs.org/) - The React framework
-- [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS framework
-- [Framer Motion](https://www.framer.com/motion/) - Animation library
-- [shadcn/ui](https://ui.shadcn.com/) - Beautiful UI components
-- [Three.js](https://threejs.org/) - 3D graphics library
-
----
-
-⭐ If you found this project helpful, please consider giving it a star!
+项目与联系方式见 [@wenhaogege66](https://github.com/wenhaogege66)。

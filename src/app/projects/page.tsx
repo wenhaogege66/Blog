@@ -1,25 +1,20 @@
-import Link from "next/link";
-import { ArrowLeft, Github } from "lucide-react";
-import { ProjectGrid } from "@/components/projects-section";
+import SceneCover from "@/components/scene-cover";
+import { MedeoSection, ProjectGrid } from "@/components/projects-section";
 
-const description = "Wenhao 的项目集，收录学习工具、推荐模型、交互应用、视频工作流与计算机科学实验。";
+const description = "在 ONE2X 参与 AI 视频产品 Medeo 开发与公测的经历，以及学迹、DISCO、合拍等开源项目。";
 export const metadata = {
   title: "项目", description, alternates: {canonical: "/projects"},
-  openGraph: {title:"项目 · Wenhao", description, url:"/projects", images:["/afterglow.jpg"]},
+  openGraph: {title:"项目 · 文豪 Wenhao", description, url:"/projects", images:["/art/projects.webp"]},
 };
 
 export default function ProjectsPage() {
   return (
-    <main id="main" className="wrap subpage">
-      <Link className="go-home" href="/#projects"><ArrowLeft size={16} /> 返回首页</Link>
-      <div className="subhead">
-        <div>
-          <p>PROJECTS</p>
-          <h1>项目<span>.</span></h1>
-        </div>
-        <a className="go-home" href="https://github.com/wenhaogege66?tab=repositories"><Github size={17} /> GitHub</a>
+    <main id="main" className="projects-page">
+      <SceneCover scene="projects" title="项目集" caption="PROJECTS" back="projects" />
+      <div className="wrap content-pad">
+        <MedeoSection />
+        <ProjectGrid />
       </div>
-      <ProjectGrid />
     </main>
   );
 }

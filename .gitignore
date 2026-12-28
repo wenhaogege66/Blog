@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local browser checks and design proofs
+/output/playwright/
+/output/preview/
+
+# Local originals, outside the public site and future commits
+/source-media/

@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { ArrowDown, BookOpen } from "lucide-react";
+import Image from "next/image";
+import { ArrowDownRight, Camera, ChevronsDown } from "lucide-react";
 import Skyline from "./skyline";
 
 export default function HeroSection() {
@@ -8,14 +8,21 @@ export default function HeroSection() {
       <Skyline />
       <div className="wrap hero-inner">
         <div className="hero-copy">
-          <p className="eyebrow" lang="en"><span aria-hidden>&gt;_</span> HELLO, WORLD!</p>
-          <h1 id="greeting" lang="en">Wenhao<span aria-hidden>.</span></h1>
-          <p className="intro">你好，我是文豪，一名全栈开发者。<br />研究时序推荐，也做学习工具和有趣的应用。</p>
+          <p className="hello"><span aria-hidden /><span>嗨，我是文豪</span></p>
+          <h1 id="greeting">
+            <Image width={1344} height={448} src="/art/type.webp" unoptimized priority alt="Wenhao" />
+          </h1>
+          <p className="intro">浙大计算机研究生，兼职给自己当甲方。</p>
           <div className="hero-links">
-            <a className="cta-primary" href="#projects">探索项目 <ArrowDown size={18} /></a>
-            <Link prefetch={false} className="cta-quiet" href="/blog"><BookOpen size={17} /> 阅读文章</Link>
+            <a className="cta main-cta" href="#projects">探索项目 <ArrowDownRight size={20} strokeWidth={2.3}/></a>
+            <a className="cta hollow-cta" href="#life"><Camera size={19}/> 生活记录</a>
           </div>
         </div>
+      </div>
+      <div className="wrap scroll-box">
+        <a className="scroll-prompt" href="#projects" aria-label="向下滚动到项目">
+          <ChevronsDown size={21}/><span lang="en">SCROLL</span>
+        </a>
       </div>
     </section>
   );

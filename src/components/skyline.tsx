@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Maximize, Pause, Play, RotateCcw, X, Moon, Sun } from "lucide-react";
+import Rooftop from "./rooftop";
 import { useTheme } from "@/contexts/theme-context";
 
 function Sky() {
@@ -31,7 +32,6 @@ export default function Skyline() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [opened, setOpened] = useState(false);
   const [still, setStill] = useState(true);
-  const [outOfView, setOutOfView] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
   const [remaining, setRemaining] = useState(session);
   const [target, setTarget] = useState<number | null>(null);
@@ -44,9 +44,7 @@ export default function Skyline() {
     const change = () => setStill(q.matches);
     change();
     q.addEventListener("change", change);
-    const observer = new IntersectionObserver(([entry]) => setOutOfView(!entry.isIntersecting));
-    observer.observe(document.getElementById("home")!);
-    return () => { observer.disconnect(); q.removeEventListener("change", change); };
+    return () => q.removeEventListener("change", change);
   }, []);
 
   useEffect(() => {
@@ -80,17 +78,19 @@ export default function Skyline() {
 
   const toggle = still ? "播放动效" : "暂停动效";
   return (
-    <div className="skyline" data-still={still || (outOfView && !opened)} data-open={opened}>
-      <Sky />
-      <div className="wrap sky-controls">
+    <div className="skyline" data-still={still} data-open={opened}>
+      <Rooftop paused={opened || still} />
+      <div className="wrap sky-controls with-js">
         <button onClick={() => setStill(!still)} aria-label={toggle} title={toggle}>
           {still ? <Play size={15} fill="currentColor" /> : <Pause size={15} fill="currentColor" />}
         </button>
-        <button title="沉浸时钟" aria-label={focus ? "沉浸模式，" + duration(remaining) : "沉浸模式"} onClick={() => {
+        <button title="沉浸时钟" aria-label={focus ? "沉浸时钟，" + duration(remaining) : "沉浸时钟"} onClick={e => {
+          e.currentTarget.focus({preventScroll:true});
+          setNow(new Date());
           setOpened(true);
           dialog.current?.showModal();
         }}>
-          <Maximize size={16} /> {focus ? duration(remaining) : "沉浸模式"}
+          <Maximize size={16} /> {focus ? duration(remaining) : "沉浸时钟"}
         </button>
       </div>
       <dialog ref={dialog} className="immersion" aria-label="天台时钟" onClose={() => setOpened(false)}>
