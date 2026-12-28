@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { useRef, type TouchEvent } from "react";
+import { useRef, useState, type TouchEvent } from "react";
 
 export type Frame = {
   src: string;
@@ -14,6 +14,7 @@ export type Frame = {
 
 export function useViewer(length: number, index: number, setIndex: (n:number) => void) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [opened,setOpened] = useState(false);
   const start = useRef<{x:number;y:number} | null>(null);
   const go = (n:number) => setIndex((n + length) % length);
   const step = (delta:number) => go(index + delta);
@@ -22,6 +23,7 @@ export function useViewer(length: number, index: number, setIndex: (n:number) =>
     // focus to the element that had it when showModal() was called.
     trigger.focus({preventScroll:true});
     go(n);
+    setOpened(true);
     dialog.current?.showModal();
   };
   const swipe = {
@@ -39,15 +41,16 @@ export function useViewer(length: number, index: number, setIndex: (n:number) =>
     },
     onTouchCancel() {start.current = null;},
   };
-  return {dialog, step, show, swipe, index, length};
+  const onClose=()=>{ if(!dialog.current?.open) setOpened(false); };
+  return {dialog, opened, onClose, step, show, swipe, index, length};
 }
 
 export const two = (n:number) => String(n).padStart(2, "0");
 
 export function MediaViewer({viewer,item,label}:{viewer:ReturnType<typeof useViewer>; item: Frame; label:string}) {
-  const { dialog, index, length, step, swipe } = viewer;
+  const { dialog, opened, onClose, index, length, step, swipe } = viewer;
   return (
-    <dialog ref={dialog} className="viewer" aria-label={label}
+    <dialog ref={dialog} className="viewer" aria-label={label} onClose={onClose}
       onClick={e => { if (e.target === dialog.current) dialog.current.close(); }}
       onKeyDown={e => {
         if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
@@ -61,7 +64,9 @@ export function MediaViewer({viewer,item,label}:{viewer:ReturnType<typeof useVie
       </div>
       <figure {...swipe}>
         <div className="viewer-image" style={item.thumb ? {backgroundImage:"url("+item.thumb+")"} : undefined}>
-          <Image key={item.src} fill unoptimized src={item.src} alt={item.alt} />
+          {/* Start the full-size request on open without waiting for a lazy
+              observer to notice the previously hidden native dialog. */}
+          {opened && <Image key={item.src} loading="eager" fill unoptimized src={item.src} alt={item.alt} />}
         </div>
         <figcaption aria-live="polite" aria-atomic="true">
           <strong>{item.title}</strong>

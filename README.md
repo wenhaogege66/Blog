@@ -1,8 +1,8 @@
 # 你好，我是文豪
 
-浙大计算机研究生，兼职给自己当甲方。
+**做自己人生的甲方**
 
-这是我的个人主页。红纸飞机从杭州的天台出发，经过漫画里的城市、石墙和海浪，串起我做过的项目、走过的路和相册。
+这是我的个人主页。首页的四个场景可以点击缩略图切换，手机上可以左右滑动。用键盘选中缩略图后，按左右方向键、Home 或 End 切换。右侧按钮控制动效。白天和夜晚模式可在导航栏切换。
 
 ## 本地预览
 
@@ -29,13 +29,15 @@ pnpm start --hostname 127.0.0.1 --port 3197
 | 页面 | 内容从哪里来 |
 | --- | --- |
 | `/` | `src/components/hero-section.tsx`、`about-section.tsx`、`contact-section.tsx` |
+| `/#about` | `src/components/about-section.tsx` 维护中英文自述、座右铭与荣誉 |
+| `/#hobbies` | `src/components/hobbies.tsx` 维护书架、电影、动漫和游戏 |
 | `/projects` | `projects-section.tsx` 维护 ONE2X 实习和六个开源项目，`medeo-reel.tsx` 维护截图、顺序与出处 |
 | `/experience` | `experience-section.tsx` 按年份倒序排列 |
 | `/life` | `src/lib/photos.ts` 维护相册，`life-section.tsx` 的 `previewIds` 选出首页的四张照片 |
 
-替换场景插图或 Medeo 截图后，运行 `pnpm previews` 重新生成片单和轮播用的小图。
+首页使用静态剧照和独立的实时光效。场景、用色与出处在 `src/lib/scenes.ts`，主画面在 `public/visuals/`，题字在 `src/components/wordmark.tsx`。`src/lib/field.ts` 用 WebGL 2 绘制粒子，在没有 WebGL 的浏览器上回退到 Canvas 2D。页面支持系统的减少动态效果设置，滚动离开首屏或隐藏页面时停止持续绘制。主题与动效偏好保存在本机。首页场景只在当前标签页记忆。
 
-首页的城市、前景和题字在 `public/art/`。纸飞机由 `src/lib/flight.ts` 实时投影绘制，`rooftop.tsx` 控制视差和暂停。页面尊重系统的减少动态效果设置。大图可左右滑动或使用方向键，按 Escape 关闭。
+更换图片时同步维护 [素材清单](CREDITS.md) 和页脚所用的 `src/lib/credits.json`。替换首页四幅主画面或 Medeo 截图后，可运行 `pnpm previews` 重新生成缩略图。书封、剧照、相册和产品截图均可放大，用左右方向键或手势切换，按 Escape 关闭。
 
 原来的 `/#blog` 和 `/blog/…` 入口回到首页。历史 Markdown 文件留在 `content/posts/`，不会生成文章页、订阅源或列表接口。
 

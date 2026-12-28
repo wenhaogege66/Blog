@@ -1,10 +1,6 @@
 /* Content always starts readable. The native scroll timeline reverses on
    ascent and leaves touch, trackpad and keyboard scrolling to the browser. */
 @media (prefers-reduced-motion:no-preference) {
-  @keyframes scene-enter {
-    from { clip-path:polygon(0 0, 76% 0, 60% 100%, 0 100%); }
-    to { clip-path:polygon(0 0, 125% 0, 100% 100%, 0 100%); }
-  }
   @keyframes slide-title {
     from { opacity:.5; translate:0 16px; }
     to { opacity:1; translate:0; }
@@ -13,9 +9,8 @@
     from { opacity:.7; translate:5px 0; }
     to { opacity:1; translate:0; }
   }
-  .scene-image { animation:scene-enter .65s var(--ease); }
   .scene-info > :is(h1,.kicker) { animation:slide-title .6s var(--ease); }
-  .reel-screen img, .viewer-image img { animation:frame-in .3s var(--ease); }
+  .reel-screen img, .viewer:not(.pastime .viewer) .viewer-image img { animation:frame-in .3s var(--ease); }
   @supports (animation-timeline:view()) {
     @keyframes chapter {
       from { translate:-24px 30px; opacity:.9; }
@@ -33,10 +28,6 @@
       from { translate:var(--offset) 42px; rotate:var(--roll); scale:.88; }
       to { translate:0; rotate:0deg; scale:1; }
     }
-    @keyframes depth {
-      from { transform:translateY(0) scale(1); }
-      to { transform:translateY(17%) scale(1.12); }
-    }
     @keyframes crop {
       from { object-position:50% 23%; }
       to { object-position:50% 68%; }
@@ -48,9 +39,9 @@
       animation-timeline:view();
       animation-range:entry 0% cover 32%;
     }
-    .project:nth-child(3n+2), .panel:nth-child(even) { --lift:86px; }
-    .project:nth-child(3n), .panel:nth-child(3n) { --lift:124px; }
-    .project, .panel, .journey section, .bio, .album-grid .photo {
+    .project:nth-child(3n+2) { --lift:86px; }
+    .project:nth-child(3n) { --lift:124px; }
+    .project, .journey section, .bio, .album-grid .photo {
       animation:fly-in linear;
       animation-timeline:view();
       animation-range:entry 0% cover 28%;
@@ -65,18 +56,21 @@
       animation-range:entry 0% cover 38%;
     }
     .portrait img { animation:crop linear; animation-timeline:view(); animation-range:cover; }
-    /* Count from the viewport edge, independent of the anchor offset for the fixed nav. */
-    .scene-cover { view-timeline-name:--cover; view-timeline-inset:0; }
-    .scene-cover .scene-image {
-      animation:scene-enter .65s var(--ease),depth linear;
-      animation-timeline:auto,--cover;
-      animation-range:normal, exit 0% exit 100%;
-    }
     @media (max-width:960px) {
       .still-strip .photo:nth-child(odd) { --offset:21%; }
       .still-strip .photo:nth-child(even) { --offset:-21%; }
-      .panel,.project { --lift:34px!important; }
+      .project { --lift:34px!important; }
     }
-    .hero:has([data-still=true]) ~ * :is(.section-title,.feature,.project,.panel,.bio,.portrait img,.photo) { animation:none; }
   }
 }
+
+.pointer-light { position:fixed; inset:0; z-index:65; pointer-events:none; overflow:hidden; mix-blend-mode:difference; }
+.pointer-ring,.ring-signal { position:absolute; left:0; top:0; height:22px; width:22px; margin:-11px; }
+.pointer-ring::before,.ring-signal {
+  content:""; position:absolute; inset:0; border-radius:50%; border:1px solid #c2f6ffb3;
+}
+.pointer-ring::before { transition:transform .26s var(--ease),opacity .2s; }
+.pointer-ring.tracking-link::before { transform:scale(1.7); opacity:.74; }
+.ring-signal { border-color:#e5ff56; }
+[data-still="true"] .pointer-light { display:none; }
+@media (prefers-reduced-motion:reduce),(any-hover:none),print { .pointer-light { display:none; } }

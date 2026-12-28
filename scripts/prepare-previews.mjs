@@ -16,7 +16,12 @@ async function makePreviews(folder, inputs, width, quality) {
 }
 
 const paths = (folder, names) => Object.fromEntries(names.map(name => [name, folder + "/" + name + ".webp"]));
-await makePreviews("art", paths("art", ["rooftop","projects","experience","life"]), 1000, 79);
+for (const id of ["lucy", "miles", "eren", "siblings"]) {
+  await sharp(asset("visuals/" + id + ".webp"))
+    .resize({width:340, withoutEnlargement:true})
+    .webp({quality:82, effort:5})
+    .toFile(asset("visuals/" + id + "-tile.webp"));
+}
 await makePreviews("medeo", {
   ...paths("medeo", ["home","idea","agent","edit","export"]),
   early: "app.avif",

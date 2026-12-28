@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { Expand, ChevronLeft, ChevronRight } from "lucide-react";
 import { MediaViewer, useViewer, two, type Frame } from "./media-viewer";
@@ -63,6 +63,7 @@ export default function MedeoReel() {
         <span className="reel-source">{index === frames.length-1 ? "旧站留存" : "medeo.app · 2026.12"}</span>
       </div>
       <p className="reel-caption">{item.caption}</p>
+      <div className="reel-track with-js" style={{"--frame":index,"--length":frames.length} as CSSProperties} aria-hidden><i/></div>
       <div className="reel-tools with-js">
         <button className="icon-btn" onClick={() => viewer.step(-1)} aria-label="上一幅截图"><ChevronLeft size={20}/></button>
         <div className="frames">

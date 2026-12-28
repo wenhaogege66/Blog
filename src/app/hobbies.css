@@ -1,0 +1,90 @@
+.interests {
+  display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:clamp(12px,1.25vw,24px);
+  --inset:clamp(24px,2vw,36px);
+}
+.pastime {
+  position:relative; isolation:isolate; overflow:hidden; min-height:clamp(315px,26vw,428px);
+  grid-column:span 5; background:#101421; padding:var(--inset); color:white;
+  display:flex; flex-direction:column; justify-content:space-between;
+}
+.pastime:nth-child(3n+1) { grid-column:span 7; }
+.pastime h3,.pick-controls,.pick-controls button { display:flex; align-items:center; }
+.pastime h3 {
+  font-size:16px; gap:10px; font-weight:600; line-height:1.5;
+  pointer-events:none; letter-spacing:.12em; text-shadow:0 1px 8px #05070bd4;
+}
+.pastime p { font-size:clamp(14px,1.05vw,16px); line-height:1.8; text-wrap:pretty; color:#ebf2fe; }
+.bookcase {
+  background:radial-gradient(ellipse at 45% 35%,#334774,transparent 80%),linear-gradient(123deg,#101529,#122031);
+  border:1px solid #506e905c;
+}
+.bookcase::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:radial-gradient(#b5f9ff4a .5px,transparent 1.1px) 0/5px 5px;
+  mask-image:linear-gradient(139deg,black,transparent 45%);
+}
+.books {
+  display:grid; position:relative; grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:5%; padding:0 4%; margin:18px 0 32px;
+}
+.books::before {
+  content:""; position:absolute; left:0; right:0; bottom:-6px; height:19px;
+  background:linear-gradient(180deg,#b7d6f124,#ddeff594);
+  clip-path:polygon(3% 0,97% 0,100% 100%,0 100%);
+}
+.books::after {
+  content:""; position:absolute; left:0; right:0; height:4px; bottom:-10px;
+  background:linear-gradient(90deg,#466888,#b0fbff,#508ba0);
+  box-shadow:0 1px 9px #4deeff69,0 16px 18px #030719c9;
+}
+.books a {
+  min-width:0; position:relative; display:block; aspect-ratio:.70; box-shadow:-7px 3px 12px #0006;
+  cursor:zoom-in;
+}
+.books a::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(90deg,#1423384a 0%,#bec5c633 2%,#04091b38 4%,transparent 6%);
+}
+.books a:is(:hover,:focus-visible) { outline:2px solid #c2faff; outline-offset:3px; }
+.books img { object-fit:cover; }
+.pick { background:#111929; }
+.pick-preview { position:absolute; inset:0; cursor:zoom-in; touch-action:pan-y pinch-zoom; }
+.pick-preview:focus-visible { outline-offset:-5px; }
+.pick-preview::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(180deg,#060912aa,transparent 35%),linear-gradient(0deg,#02050cf5 0%,#0506159e 24%,transparent 57%);
+}
+.pick-preview > svg { position:absolute; z-index:1; top:var(--inset); right:var(--inset); opacity:.85; }
+.pick:has(.pick-controls) .pick-preview > svg { display:none; }
+.pick-art { object-fit:cover; }
+.pick-anime .pick-art { object-position:61% 39%; }
+.pick-film .pick-art { object-position:42% 43%; }
+.pick-game .pick-art { object-position:55% 23%; }
+.pick h3,.pick-note { position:relative; pointer-events:none; }
+.pick-note h4 { font-size:clamp(23px,2vw,33px); font-weight:650; line-height:1.4; margin-bottom:6px; }
+.pick-note { text-shadow:0 2px 6px #070914a3; }
+.pick-controls { position:absolute; top:calc(var(--inset) - 9px); right:var(--inset); gap:8px; }
+.pick-controls span { margin-right:4px; font:500 13px/1.4 var(--mono); text-shadow:0 1px 5px #000; }
+.pick-controls button { width:40px; height:40px; justify-content:center; border:1px solid #fff8; border-radius:50%; background:#0308186b; }
+.pick-controls button:hover { background:#fff; color:#071620; }
+@media (max-width:1000px) {
+  .interests { --inset:20px; }
+  .pastime:nth-child(n) { grid-column:span 6; }
+  .books { margin-block:20px 28px; padding-inline:2%; }
+  .pastime p { font-size:14px; }
+}
+@media (max-width:760px) {
+  .interests { --inset:clamp(18px,5.2vw,28px); gap:16px; }
+  .pastime:nth-child(n) { grid-column:1/-1; min-height:clamp(255px,69vw,358px); }
+  .pastime.bookcase { min-height:0; }
+  .pastime h3 { font-size:15px; gap:8px; }
+  .books { margin-block:18px 26px; }
+  .pick-controls { right:calc(var(--inset) - 4px); gap:7px; }
+  .pick-controls span { font-size:12px; }
+  .pick-controls button { width:42px; height:42px; }
+  .pick-note h4 { font-size:22px; }
+}
+@media (max-width:380px) {
+  .pastime p { font-size:13px; }
+  .pick-note h4 { font-size:20px; }
+}

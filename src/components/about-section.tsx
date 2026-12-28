@@ -1,61 +1,111 @@
+"use client";
+
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { MapPin } from "lucide-react";
+import { useState } from "react";
 import SectionTitle from "./section-title";
 
-const screenings = [
-  { title:"赛博朋克：边缘行者", subtitle:"第一季", art:"rooftop", href:"/#home", location:"首页" },
-  { title:"蜘蛛侠", subtitle:"平行宇宙 / 纵横宇宙", art:"projects", href:"/projects", location:"项目" },
-  { title:"进击的巨人", subtitle:"", art:"experience", href:"/experience", location:"经历" },
-  { title:"鬼灭之刃", subtitle:"", art:"life", href:"/life", location:"生活" },
+const languages = [
+  { id: "zh-CN", label: "中文" },
+  { id: "en", label: "English" },
+] as const;
+
+type Language = (typeof languages)[number]["id"];
+
+const honors = [
+  {
+    year: "2024",
+    "zh-CN": ["中国国际大学生创新大赛", "金奖"],
+    en: ["China International College Students’ Innovation Competition", "Gold Award"],
+  },
+  {
+    year: "2024",
+    "zh-CN": ["华为 HarmonyOS 菁英班", "二等奖学金"],
+    en: ["Huawei HarmonyOS Elite Program", "Second-Class Scholarship"],
+  },
+  {
+    year: "2025",
+    "zh-CN": ["浙江大学计算机学院", "校园明星"],
+    en: ["College of Computer Science and Technology, Zhejiang University", "Campus Star"],
+  },
 ];
 
-function FilmShelf() {
+function Biography({ language }: { language: Language }) {
+  const english = language === "en";
   return (
-    <section className="film-shelf" aria-labelledby="favorites">
-      <h3 id="favorites">我的动画片单</h3>
-      <div className="panels">
-        {screenings.map(({title,subtitle,art,href,location}) => (
-          <Link href={href} prefetch={false} key={art} className={"panel panel-"+art}>
-            <Image src={"/art/thumb/"+art+".webp"} alt="" fill unoptimized />
-            <span className="panel-target">{location} <ArrowUpRight size={16}/></span>
-            <div>
-              <strong>{title}</strong>
-              {subtitle && <small>{subtitle}</small>}
-            </div>
-          </Link>
-        ))}
-      </div>
-    </section>
+    <>
+      {english ? (
+        <>
+          <p>I came to <strong>Zhejiang University</strong> in 2022 to study software engineering. After graduating in 2026, I stayed at ZJU to pursue a master’s degree in computer science.</p>
+          <p>As an undergraduate, I led the software team at ZJU’s X-Lab. My teammates and I also built Q-Cloud (<span lang="zh-CN">量子云桥</span>), an interactive canvas for designing quantum circuits.</p>
+          <p>My journey includes a rewarding internship at <strong>Huawei Technologies</strong> in 2024, where I worked on OpenHarmony’s graphics and testing libraries using ArkTS. I received a second-class scholarship through Huawei’s HarmonyOS Elite Program. In 2025, I spent three months as an R&amp;D intern at <strong>ONE2X</strong>, an AI startup, helping build and beta-test an early version of <strong>Medeo</strong>, a video creation tool.</p>
+          <p>Beyond coding, I’m passionate about fitness, anime (especially <i>Cyberpunk: Edgerunners</i>), gaming, investing, and exploring history. There’s a line by Ouyang Xiu that I keep coming back to.</p>
+        </>
+      ) : (
+        <>
+          <p>2022 年，我来到<strong>浙江大学</strong>读软件工程。2026 年本科毕业后，我留在浙大继续读计算机硕士。</p>
+          <p>本科期间，我在浙大 X-Lab 担任软件团队负责人，也和队友一起做了「量子云桥」。用它就能在一张画布上搭建量子电路。</p>
+          <p>2024 年，我在<strong>华为</strong>实习，用 ArkTS 开发和测试 OpenHarmony 的绘图接口，获得了华为 HarmonyOS 菁英班二等奖学金。2025 年，我在 AI 创业公司 <strong>ONE2X</strong> 做了三个月的研发实习生，参与了视频创作工具 <strong>Medeo</strong> 的早期开发和公测。</p>
+          <p>合上电脑后，我喜欢健身、打游戏、看动漫，尤其喜欢《赛博朋克：边缘行者》。我也爱翻历史书，对投资很感兴趣。欧阳修有句话，我一直记在心里。</p>
+        </>
+      )}
+      <blockquote>
+        <span lang="zh-CN">夫祸患常积于忽微，而智勇多困于所溺。</span>
+        {english && <span>Trouble often grows from the little things we overlook. Even the wise and brave can be trapped by what they love.</span>}
+        <cite>{english ? "Ouyang Xiu" : "欧阳修《伶官传序》"}</cite>
+      </blockquote>
+      {english ? (
+        <p>My coding philosophy is simple. <strong className="bio-motto">vibe coding is all you need</strong> — letting creativity and intuition guide the development process.</p>
+      ) : (
+        <p>我的编程哲学很简单。<strong className="bio-motto" lang="en">vibe coding is all you need</strong>，让创意和直觉带路。</p>
+      )}
+    </>
   );
 }
 
 export default function AboutSection() {
+  const [language, setLanguage] = useState<Language>("zh-CN");
+  const english = language === "en";
+
   return (
     <section id="about" className="about home-block">
       <div className="wrap">
         <SectionTitle title="关于我" caption="ABOUT ME" href="/experience" label="完整经历" />
-        <div className="about-layout">
+        <div className="about-layout" lang={language}>
           <figure className="portrait">
-            <Image src="/life/coast.webp" alt="戴着墨镜站在舟山海边的文豪" unoptimized width={1080} height={1440} />
-            <figcaption>舟山 · 大三</figcaption>
+            <Image src="/life/coast.webp" alt={english ? "Wenhao wearing sunglasses on the coast of Zhoushan" : "戴着墨镜站在舟山海边的文豪"} unoptimized width={1080} height={1440} />
+            <figcaption>
+              <MapPin aria-hidden="true" size={16} />
+              <span>{english ? "Zhoushan" : "舟山"}</span>
+              <span>{english ? "Junior year" : "大三"}</span>
+            </figcaption>
           </figure>
           <div className="bio">
-            <h3>你好，我是文豪。</h3>
-            <p>2022 年来浙大读软件工程，2026 年毕业，留在这里继续读计算机研究生。做项目时我喜欢从头跟到尾，拉人组队、写第一版、上台讲给别人听，这几件事我都挺享受。</p>
-            <p>本科时，我在浙大 X-Lab 带过软件团队，也带着「量子云桥」去打创赛。两段实习里，我在华为做过鸿蒙图形接口和测试，在 ONE2X 参与了 AI 视频产品 Medeo 的开发。</p>
-            <p>我在旧主页写过一句「vibe coding is all you need」。现在 AI 写代码，我提需求，第二天还是我来推翻第一版。</p>
-            <p>最近在琢磨世界模型。比如我把水杯放在虚拟世界的桌上，出门转一圈回来，杯子还在吗？</p>
-            <p>合上电脑，我去健身、打游戏、看动画，也爱翻历史书、琢磨投资。</p>
-            <blockquote>“夫祸患常积于忽微，而智勇多困于所溺。”<cite>欧阳修《伶官传序》</cite></blockquote>
+            <div className="bio-header">
+              <h3>{english ? <>Hi! I’m <em>Wenhao</em>.</> : <>嗨！我是<em>文豪</em>。</>}</h3>
+              <div className="bio-language with-js" role="group" aria-label={english ? "Biography language" : "个人介绍语言"}>
+                {languages.map(({ id, label }) => (
+                  <button key={id} type="button" lang={id} aria-pressed={language === id}
+                    aria-controls="bio-copy bio-honors" onClick={() => setLanguage(id)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div id="bio-copy" className="bio-copy">
+              <Biography language={language} />
+            </div>
           </div>
         </div>
-        <ul className="honors" aria-label="奖项与荣誉">
-          <li><time>2024</time><span>中国国际大学生创新大赛</span><b>金奖</b></li>
-          <li><time>2024</time><span>华为 HarmonyOS 菁英班</span><b>二等奖学金</b></li>
-          <li><time>2025</time><span>浙江大学计算机学院</span><b>校园明星</b></li>
+        <ul className="honors" id="bio-honors" lang={language} aria-label={english ? "Honors and awards" : "奖项与荣誉"}>
+          {honors.map(award => (
+            <li key={award.en[0]}>
+              <time dateTime={award.year}>{award.year}</time>
+              <span>{award[language][0]}</span>
+              <b>{award[language][1]}</b>
+            </li>
+          ))}
         </ul>
-        <FilmShelf />
       </div>
     </section>
   );

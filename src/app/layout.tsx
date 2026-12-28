@@ -3,12 +3,13 @@ import "@fontsource-variable/space-grotesk/index.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./globals.css";
 import { ThemeProvider } from "@/contexts/theme-context";
+import PointerLight from "@/components/pointer-light";
 import Navigation from "@/components/navigation";
 import ContactSection from "@/components/contact-section";
 
-const title = "文豪 Wenhao · 个人主页";
-const description = "浙大计算机研究生，兼职给自己当甲方。这里有我在 ONE2X 参与的 Medeo、开源项目，还有一些比赛和旅行的照片。";
-const images = [{ url: "/art/rooftop.webp", width: 1200, height: 676, alt: "文豪和猫坐在杭州的天台上看晚霞" }];
+const title = "文豪 Wenhao · 做自己人生的甲方";
+const description = "做自己人生的甲方。我是文豪，浙大计算机研究生。来看看我在 ONE2X 参与的 Medeo、开源项目、喜欢的作品和旅行照片。";
+const images = [{ url: "/visuals/lucy.webp", width: 1920, height: 1080, alt: "《赛博朋克：边缘行者》第一季 · 露西" }];
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://wenhaogege.dpdns.org"),
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description, images },
 };
 
-const restoreTheme = "try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch{}";
+const restoreTheme = "try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light';if(localStorage.getItem('wenhao-still')==='1')document.documentElement.dataset.still='true'}catch{}";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         `}</style></noscript>
         <ThemeProvider>
           <a href="#main" className="skip-link">跳到正文</a>
+          <PointerLight />
           <Navigation />
           {children}
           <ContactSection />

@@ -10,16 +10,15 @@ const links = [
   { name: "首页", id: "home", path: "/#home" },
   { name: "项目", id: "projects", path: "/projects" },
   { name: "经历", id: "experience", path: "/experience" },
+  { name: "爱好", id: "hobbies", path: "/#hobbies" },
   { name: "生活", id: "life", path: "/life" },
   { name: "关于我", id: "about", path: "/#about" },
 ];
 
 function Mark() {
   return (
-    <svg width="49" height="36" viewBox="0 0 61 42" aria-hidden="true" fill="currentColor">
-      <path d="M1 7h11l1.8 20L25.5 7h8.8l2.4 19 11-19H59L38.7 40H28.3l-2.2-18L15.3 40H4.9Z" />
-      <path d="M38 8 61 0 47 17l-1-7z" fill="#ff493e" />
-      <path d="m46 10 15-10-12 12-3 4z" fill="#c52a24"/>
+    <svg className="emblem" width="48" height="37" viewBox="0 0 63 44" aria-hidden="true" fill="currentColor">
+      <path d="M10 3h11l-6 25L31 9l1-6h11l-6 25L53 9l1-6h9l-3 15-19 23H27l3-13-12 13H2z" />
     </svg>
   );
 }
@@ -36,7 +35,7 @@ export default function Navigation() {
   const label = theme === "dark" ? "切到白天" : "切到夜晚";
 
   useEffect(() => {
-    const sections = ["home", "projects", "about", "life", "contact"].map(id => document.getElementById(id));
+    const sections = ["home", "projects", "about", "hobbies", "life", "contact"].map(id => document.getElementById(id));
     let frame = 0;
     function update() {
       frame = 0;
