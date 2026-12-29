@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { locateChapter, readingShade, seamFor } from "../src/lib/chapters.ts";
 import { projection } from "../src/lib/projection.ts";
+import { clipTime, sampleShot } from "../src/lib/scroll-film.ts";
 
 const chapters = [
   { top: 0, content: Infinity },
@@ -121,4 +122,49 @@ test("scene composition can be scrubbed in either direction with no accumulated 
     }
     assert.deepEqual(path.reverse().map(sample),forward.reverse());
   }
+});
+
+test("all movie frames are reachable and reversible, including the pinned interval", () => {
+  for (const first of [true,false]) {
+    for(const height of [844,900,390]) {
+      const top=first?0:height*2;
+      const hold=height*(first?1.12:1.02);
+      const shot={first,top,hold,end:top+height+hold};
+      const at=y=>sampleShot(shot,top+y,height);
+      const travel=Array.from({length:Math.ceil(height*2+hold)+2},(_,i)=>i-height);
+      const forward=travel.map(y=>at(y).progress);
+      assert.deepEqual(forward,travel.toReversed().map(y=>at(y).progress).reverse());
+      assert.equal(forward[0],0);
+      assert.equal(forward.at(-1),1);
+      assert.equal(at(0).progress,first?0:.18);
+      assert(Math.abs(at(hold).progress-.82)<1e-6);
+      assert(Math.abs(at(hold/2).screen)<1e-6);
+      assert(Math.abs(at(hold+height*.4).screen-.4)<1e-6);
+      assert.equal(at(-height/2).screen,-.5);
+      assert(forward.every((progress,i)=>!i||progress>=forward[i-1]));
+      assert.equal(new Set(forward.map(p=>Math.floor(clipTime(p,4,120)*30))).size,120);
+    }
+  }
+});
+
+test("the footage keeps advancing under the copy until the chapter leaves",()=>{
+  const shot={first:false,top:1000,hold:900,end:6500};
+  const at=y=>sampleShot(shot,y,900).progress;
+  assert(at(3750)>at(3250));
+  assert(at(6300)>at(5300));
+  assert(at(6300)<1);
+  assert.equal(at(6500),1);
+  assert.equal(at(7150),1);
+});
+
+test("frame samples stay inside the duration and the selected trim range",()=>{
+  assert.equal(clipTime(-9,0),0);
+  assert.equal(clipTime(.5,Infinity),0);
+  assert.equal(clipTime(-1,5),0);
+  assert(clipTime(1,.009)<.009);
+  assert(clipTime(1,4,120)<4);
+  assert(clipTime(1,4,120)>119/30);
+  for(let i=0;i<120;i++) assert.equal(Math.floor(clipTime(i/119,4,120)*30),i);
+  assert.equal(clipTime(13,1.5),1.48);
+  assert.equal(clipTime(.5,1.5),.74);
 });

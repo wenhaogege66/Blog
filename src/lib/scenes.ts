@@ -1,5 +1,4 @@
-// The four stills stay photographic/illustrative. Only the interface and the
-// separate, procedurally drawn particle field move.
+// The existing stills and their credits remain available without video.
 export const scenes = [
   {
     key: "edge", id: "lucy", label: "赛博朋克：边缘行者", origin: "https://press.cdprojektred.com/en/233/472",

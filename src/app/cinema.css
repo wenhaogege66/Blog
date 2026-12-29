@@ -1,0 +1,106 @@
+/* The extra runway is normal document flow. Native wheel, touch, scrollbar,
+   anchor and keyboard movement all sample exactly the same position. */
+html[data-reel] { scroll-behavior:auto!important; }
+:is([data-reel] .story,.story[data-cinema]) .shot-run { position:relative; }
+:is([data-reel] .story,.story[data-cinema]) .shot-run::after { content:""; display:block; height:clamp(420px,102svh,1310px); }
+:is([data-reel] .story,.story[data-cinema]) #home.shot-run::after { height:clamp(450px,112svh,1480px); }
+:is([data-reel] .story,.story[data-cinema]) .shot-run > :is(.hero,.chapter-head) { position:sticky; top:0; }
+@media(max-height:560px) {
+  :is([data-reel] .story,.story[data-cinema]) .shot-run::after,:is([data-reel] .story,.story[data-cinema]) #home.shot-run::after { height:92svh; }
+}
+@media print {
+  :is([data-reel] .story,.story[data-cinema]) .shot-run::after { display:none; }
+}
+
+.shot-film, .film-cover {
+  pointer-events:none; position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; object-position:var(--film-focus,50% 50%); opacity:0;
+}
+[data-world=edge] { --cover:url(/motion/edge.webp); }
+[data-world=spider] { --cover:url(/motion/spider.webp); }
+[data-world=titan] { --cover:url(/motion/titan.webp); }
+[data-world=blade] { --cover:url(/motion/blade.webp); }
+:is([data-reel] .story,.story[data-cinema]) .plate:not([data-movie=error]) :is(.environment,.keyframe) {
+  display:none;
+}
+:is([data-reel] .story,.story[data-cinema]) .plate:not([data-movie=error],[data-layer=soon]:not([data-movie])) .film-cover {
+  background:#0b0a19 var(--cover) var(--film-focus,50% 50%)/cover;
+  opacity:1;
+}
+.plate[data-movie=ready] .shot-film { opacity:1; }
+.plate[data-local] { --film-focus:50% 50%; }
+.clip-cue { display:none; }
+.story[data-cinema] .scene-credit a { display:none; }
+.story[data-cinema] .clip-cue {
+  display:flex; align-items:center; gap:7px; white-space:nowrap; min-height:42px;
+  font-size:14px; font-weight:550; text-shadow:inherit;
+}
+.clip-cue svg,.clip-meter { color:var(--flame); }
+.clip-cue:is(:hover,:focus-visible) { color:var(--flame); }
+.clip-meter { height:3px; width:clamp(42px,5.4vw,86px); margin-inline:6px; background:color-mix(in srgb,currentColor 26%,transparent); }
+.clip-meter span { display:block; height:100%; background:currentColor; transform-origin:left; transform:scaleX(var(--clip,0)); }
+[data-theme=light] .story[data-cinema] .scene-credit { text-shadow:0 1px 5px #fff; }
+@media(max-width:760px), (max-aspect-ratio:9/10) {
+  [data-world=edge] { --film-focus:67% 50%; }
+  [data-world=spider] { --film-focus:60% 50%; }
+  [data-world=titan] { --film-focus:66% 50%; }
+  [data-world=blade] { --film-focus:60% 50%; }
+  .story[data-cinema] .clip-cue { font-size:12px; gap:5px; }
+  .clip-meter { width:clamp(30px,10vw,68px); margin-inline:2px; }
+}
+@media(max-width:358px) {
+  #home .clip-meter { display:none; }
+  #home .clip-name { margin-right:3px; }
+}
+@media(max-height:500px) {
+  .story[data-cinema] .clip-cue { min-height:34px; }
+}
+
+/* The player has no background playback or remote upload endpoint.
+   File and trim controls stay off the canvas until requested. */
+.clip-library {
+  --accent:#95f5f3; --rule:#ffffff29; color-scheme:dark;
+  width:min(468px,100vw - 32px); max-width:none; max-height:calc(100dvh - 44px);
+  margin:auto; background:linear-gradient(150deg,#132436 0%,#0b101c 40%);
+  color:#f3f9ff; border:1px solid #6cdce566; border-top:3px solid var(--accent);
+  box-shadow:0 24px 100px #020411bb; overscroll-behavior:contain;
+}
+.clip-library::backdrop { background:#040819bc; backdrop-filter:blur(10px); }
+.clip-inner { padding:clamp(16px,4vw,28px); }
+.clip-inner header,.clip-actions,.trim-fields,.clip-inner button { display:flex; align-items:center; }
+.clip-inner header { justify-content:space-between; }
+.clip-inner h2 { font-size:clamp(22px,5vw,28px); font-weight:700; letter-spacing:-.04em; }
+.clip-inner button { gap:7px; justify-content:center; min-height:44px; font-size:14px; font-weight:600; }
+.clip-inner header button { width:44px; margin-right:-10px; }
+.clip-inner button:not(:disabled):hover { color:var(--accent); }
+.clip-inner button:disabled { cursor:wait; opacity:.58; }
+.clip-inner p { font-size:14px; color:#b4c2d5; text-wrap:pretty; margin-top:6px; }
+.clip-inner p[role=alert] { color:#ffadac; margin-block:12px; }
+.clip-inner strong { display:block; font-size:17px; }
+.clip-current { display:block; font-size:14px; color:var(--accent); overflow-wrap:anywhere; }
+.clip-tabs { display:grid; grid-template-columns:repeat(4,1fr); margin-block:20px; }
+.clip-tabs button { border-block:1px solid var(--rule); padding:8px 2px; }
+.clip-tabs button[aria-pressed=true] { border-bottom:2px solid var(--accent); background:#88f6ff14; color:var(--accent); }
+.clip-tabs span { font:500 11px/1 var(--mono); opacity:.7; }
+.clip-inner .file-action,.clip-inner button[type=submit] { background:var(--accent); color:#0b1122; padding:0 16px; }
+.clip-inner :is(.file-action,button[type=submit]):not(:disabled):hover { color:#09111b; background:white; }
+.clip-actions { gap:16px; margin-block:18px 10px; flex-wrap:wrap; }
+.trim-preview { width:100%; height:clamp(112px,18dvh,195px); background:#03060d; object-fit:contain; }
+.trim-track { display:flex; gap:12px; align-items:center; margin:0 0 8px; }
+.trim-track input { flex:1; min-width:0; height:42px; cursor:ew-resize; accent-color:var(--accent); }
+.trim-track output { font:500 12px/1 var(--mono); }
+.trim-fields { gap:12px; }
+.trim-fields > div { flex:1; min-width:0; }
+.trim-fields button { font-weight:500; color:var(--accent); }
+.trim-fields label { color:#d9dfec; font-size:13px; }
+.trim-fields input {
+  display:block; margin-top:5px; font-family:var(--mono); font-size:16px;
+  background:#050e1b; color:white; width:100%; min-height:44px; border:1px solid #526075; padding:6px 9px;
+}
+.clip-inner button[type=submit] { margin-top:6px; width:100%; }
+.clip-inner .clip-done { border-top:1px solid var(--rule); width:100%; margin:24px 0 -8px; padding-top:10px; }
+@media (max-width:385px) {
+  .clip-tabs button { flex-direction:column; gap:5px; }
+  .clip-actions { gap:10px; }
+  .clip-inner .file-action { padding:0 11px; }
+}

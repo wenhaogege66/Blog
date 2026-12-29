@@ -2,7 +2,13 @@
 
 **做自己人生的甲方**
 
-首页从《赛博朋克：边缘行者》第一季开始。向下滚动，依次经过《蜘蛛侠》的项目区、《进击的巨人》的个人介绍和《鬼灭之刃》的生活爱好与相册。往上滚动可以沿原路返回。滚轮、触控板、竖向滑动和键盘翻页都使用浏览器的原生滚动。导航栏可以暂停动效、切换日夜模式。
+这个分支用四段无声的原创 3D 短片演示滚动效果。下滑往前看，上滑倒回去，停住就定格。晶体、六边形隧道、黄铜刻度环和水流都跟着页面位置变化，也能响应鼠标。
+
+### 试放自己的片段
+
+打开[视频预览](http://127.0.0.1:3198/)，在右下角点「换片」。选一幕，打开本地视频，拖动预览条，依次点「设为起点」「设为终点」，再点「使用这段画面」。也可以直接填起止秒数。文件只在当前页面读取，刷新或离开首页后恢复样片。
+
+用[静态背景版](http://127.0.0.1:3198/?view=still)可以对比原来的四幅剧照。如果浏览器开启了「减少动态效果」，首次打开时只显示静态背景。点导航栏的播放按钮可以启用视频。
 
 ## 本地预览
 
@@ -19,10 +25,10 @@ pnpm dev
 pnpm lint
 pnpm exec tsc --noEmit
 pnpm build
-pnpm start --hostname 127.0.0.1 --port 3197
+pnpm start --hostname 127.0.0.1 --port 3198
 ```
 
-生产预览在 [127.0.0.1:3197](http://127.0.0.1:3197) 打开。修改源文件后需要重新构建生产版。
+生产预览在 [127.0.0.1:3198](http://127.0.0.1:3198) 打开。修改源文件后需要重新构建生产版。
 
 ## 页面和内容
 
@@ -39,11 +45,27 @@ pnpm start --hostname 127.0.0.1 --port 3197
 ### 滚动与画面
 
 - `src/components/story-stage.tsx` 根据各节在文档中的位置显示画面。首屏之后只在滚动、鼠标移动、尺寸变化、偏好变更等事件发生时更新绘制。切换自述语言、旋转手机或从子页返回时，布局变化会触发重新测量。
-- `src/lib/chapters.ts` 计算进度、暗度和三条分界线。SVG 描边与 CSS 裁切共用坐标。两幕相接时，两幅静态画面同时可见。正文滚入视野后，衬底自动变暗。
+- `src/lib/chapters.ts` 计算进度、暗度和三条分界线。SVG 描边与 CSS 裁切共用坐标。两幕相接时，两段背景同时可见。正文滚入视野后，衬底自动变暗。
+- `src/lib/scroll-film.ts` 把滚动位置换成片段时间。标题停留时画面推进较快，读正文时放慢。`src/lib/clip-player.ts` 让视频保持暂停，直接跳到目标帧。浏览器还在解码时，只记录最新的位置。当前视频无法加载时保留原来的剧照。
+- `src/components/clip-library.tsx` 管理本地文件、片段预览和起止时间。视频与换片窗口的样式在 `src/app/cinema.css`。
 - `src/lib/scenes.ts` 维护剧照、光效用色和出处，`src/app/story.css` 负责分镜和章节样式。原图位于 `public/visuals/`，首页字标见 `src/components/wordmark.tsx`。
 - `src/lib/scene-lights.ts` 在四幕之间共享一张画布。`src/lib/field.ts` 绘制粒子，`src/lib/sculptures.ts` 用 WebGL 2 绘制晶体、六边形隧道、黄铜刻度环与水流。`src/lib/projection.ts` 管理桌面和手机画面的构图。WebGL 不可用时自动回退到 Canvas 2D。系统要求减少动态效果或用户暂停时，保留章节切换，移除装饰转场。主题与动效偏好存在本机，场景只由滚动位置决定。
 
 使用支持直接运行 TypeScript 的 Node.js 版本（本机用 Node.js 26）执行 `pnpm test:scroll` 可检查正反向进度、长短文案重排、遮罩与描边对齐、不同屏幕上的 3D 构图。日常开发仍使用上面的命令。
+
+### 样片与浏览器测试
+
+`public/motion/` 下的 `edge`、`spider`、`titan`、`blade` 依次对应首页、项目、个人介绍、生活爱好。每段 MP4 为 1920 × 1080、30 帧/秒、4 秒，附首帧 WebP 封面。四段都是程序绘制的场景，没有使用影视原片或音轨。
+
+本地已安装 Playwright 和相应的浏览器时，启动预览后可以运行以下测试。如果 Playwright 安装在项目外，用环境变量 `PLAYWRIGHT_PATH` 指向它的模块目录。
+
+```sh
+node scripts/cinema/check.mjs
+ENGINE=webkit PHONE=1 node scripts/cinema/check.mjs
+ENGINE=firefox node scripts/cinema/check.mjs
+```
+
+样片由 `scripts/cinema/` 中的 Three.js 场景生成。重新渲染还需 FFmpeg。运行 `node scripts/cinema/render.mjs all --proof` 先查看每一幕的首帧、中间帧与末帧。去掉 `--proof` 会覆盖四段样片及封面，单独渲染时把 `all` 换成对应的文件名，不带扩展名。
 
 ### 交互设计参考
 

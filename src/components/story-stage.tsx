@@ -6,17 +6,23 @@ import { useTheme } from "@/contexts/theme-context";
 import { locateChapter, readingShade, seamFor, type ChapterMarker } from "@/lib/chapters";
 import { scenes, stillPath } from "@/lib/scenes";
 import { attachLights } from "@/lib/scene-lights";
+import { createClipPlayer } from "@/lib/clip-player";
+import { sampleShot, type Shot } from "@/lib/scroll-film";
+import { useClips } from "./clip-library";
 
 export default function StoryStage() {
   const stage = useRef<HTMLDivElement>(null);
   const {still} = useTheme();
+  const {clips}=useClips();
+  const selected=useRef(clips);
   const paused = useRef(still);
   const change = useRef<()=>void>(()=>{});
 
   useLayoutEffect(() => {
     paused.current=still;
+    selected.current=clips;
     change.current();
-  },[still]);
+  },[still,clips]);
 
   useLayoutEffect(() => {
     const screen=stage.current;
@@ -24,6 +30,20 @@ export default function StoryStage() {
     if(!screen || !root) return;
     const panels=Array.from(root.querySelectorAll<HTMLElement>("[data-chapter]"));
     const plates=Array.from(screen.querySelectorAll<HTMLElement>(".plate"));
+    const runs=panels.map(p=>p.matches(".shot-run")?p:p.querySelector<HTMLElement>(".shot-run")!);
+    const players=plates.map(p=>createClipPlayer(p,p.querySelector("video")!));
+    const allowCinema=new URLSearchParams(location.search).get("view")!=="still";
+    if (allowCinema && document.documentElement.dataset.reel) {
+      root.dataset.cinema="on";
+      // Only resolve fresh inbound links. The browser retains scroll restoration
+      // on reload/back and the in-page links retain their own smooth scrolling.
+      const nav=performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming|undefined;
+      const target=location.hash && document.getElementById(location.hash.slice(1));
+      if (target && nav?.type==="navigate" && root.contains(target)) {
+        target.scrollIntoView({behavior:"instant",block:"start"});
+      }
+    }
+    delete document.documentElement.dataset.reel;
     const floor=panels[0].querySelector<HTMLElement>(".hero-floor")!;
     const frontier=screen.querySelector<SVGSVGElement>(".frontier")!;
     const stroke=screen.querySelector<SVGPolylineElement>("#cut-line")!;
@@ -32,10 +52,17 @@ export default function StoryStage() {
     const lights=attachLights(canvas,panels[0]);
     let height=0, width=0, pending=0, needsMeasurement=true;
     let markers:ChapterMarker[]=[];
+    let shots:Shot[]=[];
     let lastActive=-1;
     let lastY=-1;
     const render=() => {
       pending=0;
+      const stop=paused.current;
+      if (allowCinema && !stop && !root.dataset.cinema) {
+        root.dataset.cinema="on";
+        needsMeasurement=true;
+      }
+      const cinema=!!root.dataset.cinema;
       const y=Math.max(0,window.scrollY);
       if(needsMeasurement) {
         width=screen.clientWidth;
@@ -45,30 +72,43 @@ export default function StoryStage() {
           top:section.getBoundingClientRect().top + scroll,
           content:i ? section.querySelector(".chapter-body")!.getBoundingClientRect().top + scroll : Infinity,
         }));
+        shots=runs.map((run,i)=>({
+          top:markers[i].top,first:i===0,
+          end:markers[i+1]?.top??document.documentElement.scrollHeight-height,
+          hold:cinema?Math.max(0,run.getBoundingClientRect().height-run.firstElementChild!.getBoundingClientRect().height):0,
+        }));
         lights.resize(width,height);
         needsMeasurement=false;
       } else if (lastY===y) return;
       lastY=y;
-      const {base,active,reveal,screen:local}=locateChapter(markers,y,height);
-      const stop=paused.current;
+      // Native anchor navigation rounds scroll offsets to device pixels.
+      // Avoid fetching a whole previous movie behind a subpixel strip.
+      const seamY=markers.find(m=>Math.abs(m.top-y)<1.01)?.top??y;
+      const {base,active,reveal}=locateChapter(markers,seamY,height);
+      const focus=sampleShot(shots[active],y,height);
       const entering=reveal>0;
       const seam=entering && !stop ? seamFor(scenes[base+1].key,reveal,width/height) : null;
       if(lastActive!==active) {
         root.dataset.scene=scenes[active].key;
         lastActive=active;
       }
-      const passedIntro=!stop && y>height*.125;
+      const passedIntro=!stop && y>shots[0].hold+height*.125;
       if(floor.inert!==passedIntro) floor.inert=passedIntro;
       plates.forEach((plate,i)=>{
         const incoming=i===base+1&&entering;
         const shown=i===base||incoming;
         const layer=shown?"shown":i===base+1?"soon":"off";
         if (plate.dataset.layer!==layer) plate.dataset.layer=layer;
+        const frame=i===active?focus:sampleShot(shots[i],y,height);
+        const warm=i===base+1 && markers[i].top-y<height*1.42;
+        const exposed=incoming || (shown && reveal<.99);
+        players[i].seek(selected.current[i],frame.progress,exposed,warm,stop||!cinema);
         if(!shown) return;
+        if(cinema&&!stop) panels[i].style.setProperty("--clip",frame.progress.toFixed(5));
         plate.style.clipPath=incoming?(seam?.clip ?? "inset("+((1-reveal)*100)+"% 0 0 0)"):"none";
         const shade=readingShade(markers[i],y,height);
         plate.style.setProperty("--shade",shade.toFixed(3));
-        const top=(markers[i].top-y)/height;
+        const top=-frame.screen;
         // A poster enters with its section and then pins under the copy.
         // Use page layout coordinates so its edges stay aligned on touch scroll.
         const offset=Math.max(-1,Math.min(1,top));
@@ -92,13 +132,14 @@ export default function StoryStage() {
       screen.style.setProperty("--cut",seam ? (active===base?seam.above:seam.clip) : "none");
       const dim=readingShade(markers[active],y,height);
       const strength=(1-dim)*(1-Math.pow(Math.sin(reveal*Math.PI),6));
-      lights.seek(scenes[active],local,strength,stop);
+      lights.seek(scenes[active],focus.screen,strength,stop,cinema?focus.progress:undefined);
       if (!root.dataset.ready) root.dataset.ready="true";
     };
     const schedule=()=>{if(!pending) pending=requestAnimationFrame(render);};
     const recalculate=()=>{needsMeasurement=true;schedule();};
     const geometry=new ResizeObserver(recalculate);
     geometry.observe(screen);
+    geometry.observe(document.body);
     panels.forEach(panel=>{
       geometry.observe(panel);
       const title=panel.querySelector(".chapter-head");
@@ -121,20 +162,25 @@ export default function StoryStage() {
       window.removeEventListener("resize",recalculate);
       window.removeEventListener("pageshow",recalculate);
       lights.dispose();
+      players.forEach(player=>player.dispose());
       floor.inert=false;
+      delete root.dataset.cinema;
       delete root.dataset.ready;
       delete root.dataset.scene;
     };
   },[]);
   return (
     <div ref={stage} className="story-stage" aria-hidden="true">
-      {scenes.map((scene,i)=>(
+      {scenes.map(scene=>(
         <div key={scene.key} data-world={scene.key} className="plate">
           <div className="hero-art">
-            {scene.companion && <Image className="environment" alt="" fill priority={i===0} unoptimized src={stillPath(scene.companion)} />}
+            {scene.companion && <Image className="environment" alt="" fill unoptimized src={stillPath(scene.companion)} />}
             <div className="keyframe" style={{backgroundImage:"url("+stillPath(scene.id+"-tile")+")"}}>
-              <Image className="hero-still" src={stillPath(scene.id)} fill unoptimized priority={i===0} alt=""/>
+              <Image className="hero-still" src={stillPath(scene.id)} fill unoptimized alt=""/>
             </div>
+            <div className="film-cover" />
+            <video className="shot-film" muted playsInline preload="none" disablePictureInPicture
+              disableRemotePlayback aria-hidden="true" tabIndex={-1} />
             <div className="hero-light"/>
             <div className="chapter-veil"/>
           </div>
