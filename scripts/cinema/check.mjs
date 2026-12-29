@@ -9,10 +9,11 @@ const base=process.env.SITE||"http://127.0.0.1:3198";
 const browser=await pw[engine].launch(engine==="chromium"?{args:["--enable-gpu","--use-angle=metal"]}:{});
 const viewport=process.env.PHONE?{width:390,height:844}:{width:1440,height:900};
 const page=await browser.newPage({viewport,hasTouch:!!process.env.PHONE,reducedMotion:"no-preference"});
-const errors=[],loaded=new Set();
+const errors=[],loaded=new Set(),outside=[];
 page.on("pageerror",e=>errors.push(e.message));
 page.on("request",req=>{
   if(req.url().endsWith(".mp4")) loaded.add(new URL(req.url()).pathname);
+  if(/^https?:/.test(req.url()) && new URL(req.url()).origin!==new URL(base).origin) outside.push(req.url());
 });
 try{
   await page.goto(base+"/",{waitUntil:"networkidle"});
@@ -22,6 +23,10 @@ try{
   assert(layers.depth||layers.prism,"3D or canvas fallback expected");
   const videos=await page.locator("video.shot-film").count();
   assert.equal(videos,4);
+  const links=await page.locator(".official-trailer").evaluateAll(list=>list.map(a=>[a.hostname,a.target,a.rel]));
+  assert.deepEqual(links.map(x=>x[0]),["www.netflix.com","www.youtube.com","shingeki.tv","kimetsu.com"]);
+  assert(links.every(([,target,rel])=>target==="_blank"&&rel.includes("noopener")&&rel.includes("noreferrer")));
+  assert.equal(await page.locator("iframe").count(),0);
   console.log(engine,viewport,layers);
   const samples=await page.evaluate(async()=>{
     const results=[];
@@ -36,6 +41,8 @@ try{
     for(const [i,el] of Array.from(document.querySelectorAll("[data-chapter]")).entries()) {
       const video=document.querySelectorAll(".shot-film")[i];
       const plate=video.closest(".plate");
+      const still=plate.querySelector(".hero-still");
+      const poster=()=>JSON.stringify(still.getBoundingClientRect());
       const run=el.matches(".shot-run")?el:el.querySelector(".shot-run");
       const top=run.getBoundingClientRect().top+scrollY;
       const hold=run.getBoundingClientRect().height-run.firstElementChild.getBoundingClientRect().height;
@@ -54,7 +61,16 @@ try{
         if(Math.abs(run.firstElementChild.getBoundingClientRect().top)>1.01) throw Error("unpinned heading");
         return [video.currentTime,pixels(video)];
       };
-      const a=await seek(.12), b=await seek(.49), c=await seek(.88);
+      const a=await seek(.12);
+      await still.decode();
+      const placement=poster();
+      if(still.getBoundingClientRect().width<innerWidth*.4 || !still.naturalWidth) throw Error("missing key art");
+      const b=await seek(.49), c=await seek(.88);
+      if(poster()!==placement || getComputedStyle(still).animationName!=="none") throw Error("key art moved");
+      for(const control of el.querySelectorAll(".scene-actions :is(button,a)")){
+        const {left,top,width,height}=control.getBoundingClientRect();
+        if(!width||!height||!control.contains(document.elementFromPoint(left+width/2,top+height/2))) throw Error("unreachable scene action "+i);
+      }
       await new Promise(resolve=>setTimeout(resolve,310));
       const fixed=[video.currentTime,pixels(video)];
       const back=await seek(.49), first=await seek(.12);
@@ -108,6 +124,8 @@ try{
     const video=document.querySelectorAll(".shot-film")[3];
     return video.src.startsWith("blob:") && !video.seeking && video.currentTime>=1 && video.currentTime<1.5;
   });
+  assert(!await page.locator(".keyframe").last().isVisible());
+  assert(!await page.locator(".official-trailer").last().isVisible());
   await page.locator(".clip-cue").last().click();
   await modal.getByRole("button",{name:"恢复样片"}).click();
   await modal.locator(".clip-done").click();
@@ -115,6 +133,8 @@ try{
     const v=document.querySelectorAll(".shot-film")[3];
     return v.src.endsWith("/motion/blade.mp4") && !v.seeking && Math.abs(v.currentTime-time)<.012;
   },lastTime);
+  assert(await page.locator(".keyframe").last().isVisible());
+  assert(await page.locator(".official-trailer").last().isVisible());
   assert.deepEqual(external,[]);
   console.log("local selection, visual trim, restore and no uploads ok");
   await page.evaluate(async()=>{
@@ -128,6 +148,16 @@ try{
     return document.querySelector(".story").dataset.scene==="spider" && !v.seeking && Math.abs(v.currentTime-.70833)<.02;
   });
   console.log("rapid chapter jumps ok");
+  await page.goto(base+"/?view=film",{waitUntil:"networkidle"});
+  await page.waitForSelector('.story[data-cinema="film"] .plate[data-movie="ready"]');
+  assert(!await page.locator(".keyframe").first().isVisible());
+  assert(!await page.locator(".official-trailer").first().isVisible());
+  await page.goto(base+"/?view=still",{waitUntil:"networkidle"});
+  assert.equal(await page.locator(".shot-film[src]").count(),0);
+  assert(await page.locator(".keyframe").first().isVisible());
+  assert(await page.locator(".still-source").first().isVisible());
+  assert.deepEqual(outside,[]);
+  console.log("static artwork, comparison views and no third-party media loads ok");
   assert.deepEqual(errors,[]);
 }finally{
   await browser.close();

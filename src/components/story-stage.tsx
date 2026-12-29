@@ -32,9 +32,10 @@ export default function StoryStage() {
     const plates=Array.from(screen.querySelectorAll<HTMLElement>(".plate"));
     const runs=panels.map(p=>p.matches(".shot-run")?p:p.querySelector<HTMLElement>(".shot-run")!);
     const players=plates.map(p=>createClipPlayer(p,p.querySelector("video")!));
-    const allowCinema=new URLSearchParams(location.search).get("view")!=="still";
+    const view=new URLSearchParams(location.search).get("view");
+    const allowCinema=view!=="still";
     if (allowCinema && document.documentElement.dataset.reel) {
-      root.dataset.cinema="on";
+      root.dataset.cinema=document.documentElement.dataset.reel;
       // Only resolve fresh inbound links. The browser retains scroll restoration
       // on reload/back and the in-page links retain their own smooth scrolling.
       const nav=performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming|undefined;
@@ -59,7 +60,7 @@ export default function StoryStage() {
       pending=0;
       const stop=paused.current;
       if (allowCinema && !stop && !root.dataset.cinema) {
-        root.dataset.cinema="on";
+        root.dataset.cinema=view==="film"?"film":"art";
         needsMeasurement=true;
       }
       const cinema=!!root.dataset.cinema;
@@ -175,12 +176,12 @@ export default function StoryStage() {
         <div key={scene.key} data-world={scene.key} className="plate">
           <div className="hero-art">
             {scene.companion && <Image className="environment" alt="" fill unoptimized src={stillPath(scene.companion)} />}
-            <div className="keyframe" style={{backgroundImage:"url("+stillPath(scene.id+"-tile")+")"}}>
-              <Image className="hero-still" src={stillPath(scene.id)} fill unoptimized alt=""/>
-            </div>
             <div className="film-cover" />
             <video className="shot-film" muted playsInline preload="none" disablePictureInPicture
               disableRemotePlayback aria-hidden="true" tabIndex={-1} />
+            <div className="keyframe" style={{backgroundImage:"url("+stillPath(scene.id+"-tile")+")"}}>
+              <Image className="hero-still" src={stillPath(scene.id)} fill unoptimized alt=""/>
+            </div>
             <div className="hero-light"/>
             <div className="chapter-veil"/>
           </div>

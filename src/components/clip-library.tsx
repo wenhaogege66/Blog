@@ -16,7 +16,7 @@ export function ClipCue({index}:{index:number}) {
   return (
     <button className="clip-cue" type="button" onClick={()=>open(index)}
       title="更换本地视频" aria-haspopup="dialog" aria-label={"更换第 "+(index+1)+" 幕视频"}>
-      <span className="clip-name">{local?"本地片段":clips[index].name}</span>
+      <span className="clip-name" data-personal={local}>{local?"本地片段":clips[index].name}</span>
       <span className="clip-meter" aria-hidden="true"><span/></span>
       <Clapperboard size={16} aria-hidden/>换片
     </button>
@@ -139,7 +139,7 @@ export function ClipLibrary({children}:{children:ReactNode}) {
             <h2 id="clip-library-title">更换背景视频</h2>
             <button type="button" aria-label="关闭换片窗口" onClick={()=>dialog.current?.close()}><X size={21}/></button>
           </header>
-          <p>四幕都可以换片。视频只在本页读取，不上传。刷新后恢复原创样片。</p>
+          <p>选用本地视频后，这一幕会隐藏剧照。文件只在本页读取，不上传。刷新后恢复。</p>
           <div className="clip-tabs" role="group" aria-label="选择场景">
             {scenes.map((scene,i)=>(
               <button key={scene.key} type="button" aria-pressed={active===i} disabled={loading}

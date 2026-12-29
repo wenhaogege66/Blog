@@ -18,10 +18,17 @@ export function SceneCredit({index}:{index:number}) {
       <span aria-hidden="true" className="running-order">{twoDigits(index+1)}
         <span className="splice">{scenes.map((s,i)=><i key={s.key} data-current={i===index} />)}</span>{twoDigits(scenes.length)}
       </span>
-      <a href={scene.origin} title="查看画面出处" target="_blank" rel="noopener noreferrer">
+      <a className="still-source" href={scene.origin} title="查看画面出处" target="_blank" rel="noopener noreferrer">
         {scene.label}<ArrowUpRight size={13} aria-hidden />
       </a>
-      <ClipCue index={index} />
+      <div className="scene-actions">
+        <a className="official-trailer" href={scene.trailer} target="_blank" rel="noopener noreferrer"
+          aria-label={`在新窗口查看《${scene.label}》官方预告`} title={`《${scene.label}》官方预告`}>
+          <span className="film-title">{scene.label}</span>
+          <span>官方预告</span><ArrowUpRight size={14} aria-hidden />
+        </a>
+        <ClipCue index={index} />
+      </div>
     </div>
   );
 }

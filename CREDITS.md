@@ -1,6 +1,8 @@
 # 站内画面来源
 
-视频预览中的《霓虹夜航》《倒悬都会》《暮色城垣》《月下灯桥》是四段无声的原创 3D 样片。场景与镜头代码在 [scripts/cinema](scripts/cinema/)，视频与首帧封面在 [public/motion](public/motion/)。下表中的剧照用于静态背景和视频无法显示时的备用画面。
+视频预览中的《霓虹夜航》《倒悬都会》《暮色城垣》《月下灯桥》是四段无声的原创 3D 样片。场景与镜头代码在 [scripts/cinema](scripts/cinema/)，视频与首帧封面在 [public/motion](public/motion/)。剧照作为单独的静态图片展示。
+
+各幕的「官方预告」分别链接到 [Netflix 第一季预告](https://www.netflix.com/tudum/articles/cyberpunk-edgerunners-trailer)、[索尼影业《蜘蛛侠：纵横宇宙》预告](https://www.youtube.com/watch?v=cqGjhVJWtEg)、[《进击的巨人》完结篇后篇第二支 PV](https://shingeki.tv/news/archives/7879) 和 [《鬼灭之刃》立志篇第一支 PV](https://kimetsu.com/anime/risshihen/news/?id=49364)。预告片和音轨均未存入项目。
 
 下表对应 `public/visuals/` 中的 17 张图。书封来自图书商品页，影视和游戏画面来自发行方、制作方或作品官网。仅做网页交付所需的尺寸与格式转换，分辨率为站内文件尺寸。四幕加载时用作占位图的四张缩略图与对应大图同源。
 
