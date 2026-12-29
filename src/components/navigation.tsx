@@ -1,136 +1,147 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
-import { cn } from "@/lib/utils";
-import ThemeToggle from "@/components/ui/theme-toggle";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ArrowUpRight, Github, Menu, Moon, Pause, Play, Sun, X } from "lucide-react";
+import { useTheme } from "@/contexts/theme-context";
 
-const navItems = [
-  { name: "Home", href: "#home" },
-  { name: "About", href: "#about" },
-  { name: "Experience", href: "/experience" },
-  { name: "Projects", href: "#projects" },
-  { name: "Blog", href: "#blog" },
-  { name: "Contact", href: "#contact" },
+const links = [
+  { name: "首页", id: "home", path: "/#home" },
+  { name: "项目", id: "projects", path: "/projects" },
+  { name: "关于我", id: "about", path: "/#about" },
+  { name: "经历", id: "experience", path: "/experience" },
+  { name: "爱好", id: "hobbies", path: "/#hobbies" },
+  { name: "生活", id: "life", path: "/life" },
 ];
 
+function Mark() {
+  return (
+    <svg className="emblem" width="48" height="37" viewBox="0 0 63 44" aria-hidden="true" fill="currentColor">
+      <path d="M10 3h11l-6 25L31 9l1-6h11l-6 25L53 9l1-6h9l-3 15-19 23H27l3-13-12 13H2z" />
+    </svg>
+  );
+}
+
 export default function Navigation() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+  const path = usePathname();
+  const home = path === "/";
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("home");
+  const [scrolled, setScrolled] = useState(false);
+  const menu = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
+  const { theme, toggleTheme, still, toggleMotion } = useTheme();
+  const motionLabel = still ? "播放动效" : "暂停动效";
+  const label = theme === "dark" ? "切到白天" : "切到夜晚";
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+    const sections = home
+      ? ["home", "projects", "about", "hobbies", "life", "contact"].map(id => document.getElementById(id)).filter((el): el is HTMLElement => !!el)
+      : [];
+    let frame = 0;
+    let remeasure = true;
+    let total = 0;
+    let positions: number[] = [];
+    let displayed = "";
+    let pinned: boolean | undefined;
+    function update() {
+      frame = 0;
+      const { scrollY, innerHeight } = window;
+      if (remeasure) {
+        total = document.documentElement.scrollHeight - innerHeight;
+        positions = sections.map(s => s.getBoundingClientRect().top + scrollY - innerHeight * .5);
+        remeasure = false;
+      }
+      header.current?.style.setProperty("--read", String(total > 0 ? Math.min(1, Math.max(0, scrollY / total)) : 0));
+      if (pinned !== (scrollY > 40)) {
+        pinned = scrollY > 40;
+        setScrolled(pinned);
+      }
+      if (home) {
+        let index = 0;
+        while (index+1 < positions.length && positions[index+1] <= scrollY) index++;
+        const id = total - scrollY < 3 ? "contact" : sections[index]?.id ?? "home";
+        if (id !== displayed) {
+          displayed = id;
+          setActive(id);
+        }
+      }
+    }
+    function scroll() { if (!frame) frame = requestAnimationFrame(update); }
+    function measure() { remeasure = true; scroll(); }
+    if (home && location.hash === "#blog") history.replaceState(history.state, "", location.pathname + location.search);
+    const size = new ResizeObserver(measure);
+    size.observe(document.body);
+    sections.forEach(section => size.observe(section));
+    update();
+    window.addEventListener("scroll", scroll, {passive:true});
+    window.addEventListener("resize", measure);
+    window.addEventListener("pageshow", measure);
+    return () => {
+      cancelAnimationFrame(frame);
+      size.disconnect();
+      window.removeEventListener("scroll", scroll);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("pageshow", measure);
     };
-    
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [home, path]);
 
+  useEffect(() => {
+    if (!open) return;
+    function outside(e:Event) {
+      if (e.target instanceof Node && !header.current?.contains(e.target)) setOpen(false);
+    }
+    function escape(e:KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      menu.current?.focus({preventScroll:true});
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
+  const current = home ? active : path.split("/")[1];
+  const close = () => setOpen(false);
+  const overArt = !scrolled && !open && (home || links.some(l => l.path === path));
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.5 }}
-      className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
-        isScrolled
-          ? "bg-background/80 backdrop-blur-md border-b border-cyan-500/20"
-          : "bg-transparent"
-      )}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center py-4">
-          {/* Logo */}
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent"
-          >
-            wenhaogege
-          </motion.div>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
-            {navItems.map((item, index) => (
-              <motion.a
-                key={item.name}
-                href={item.href}
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: index * 0.1 }}
-                className="text-white/90 hover:text-cyan-400 transition-colors duration-200 font-medium relative group"
-              >
-                {item.name}
-                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-cyan-400 group-hover:w-full transition-all duration-300" />
-              </motion.a>
-            ))}
-            
-            {/* Theme Toggle */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.3, delay: navItems.length * 0.1 }}
-            >
-              <ThemeToggle />
-            </motion.div>
-          </div>
-
-          {/* Mobile menu button */}
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden text-white hover:text-cyan-400 transition-colors"
-          >
-            {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+    <header ref={header} className={"mast" + (overArt ? " over-art" : "") + (home ? " mast-home" : "")}>
+      <div className="shell bar">
+        <Link href="/#home" aria-label="Wenhao 首页" className="brand" onClick={close}>
+          <Mark /><span>Wenhao</span>
+        </Link>
+        <button ref={menu} className="menu-trigger icon-btn with-js" aria-expanded={open} aria-controls="sections"
+          onClick={() => setOpen(!open)} aria-label={open ? "关闭导航" : "打开导航"}>
+          {open ? <X /> : <Menu />}
+        </button>
+        <nav id="sections" aria-label="主导航" className={open ? "nav-list open" : "nav-list"}>
+          {links.map(({name,id,path:href}) => (
+            <Link key={id} href={home && (id==="projects" || id==="life") ? "/#"+id : href} prefetch={false}
+              aria-current={id === current ? "location" : undefined}
+              onClick={close}>{name}</Link>
+          ))}
+          <a className="mobile-contact" href="#contact" onClick={close}>联系我</a>
+        </nav>
+        <div className="bar-tools">
+          <a aria-label="GitHub 个人主页" title="GitHub" className="icon-btn" href="https://github.com/wenhaogege66" target="_blank" rel="noopener noreferrer">
+            <Github size={22} />
+          </a>
+          <button className="icon-btn pause-fx with-js" type="button" onClick={toggleMotion} title={motionLabel} aria-label={motionLabel}>
+            {still ? <Play size={18} /> : <Pause size={18} />}
           </button>
+          <button className="icon-btn with-js" onClick={toggleTheme} title={label} aria-label={label}>
+            <Sun size={22} className="day-icon" /><Moon size={21} className="night-icon" />
+          </button>
+          <a className="bar-contact" href="#contact" onClick={close}>联系我 <ArrowUpRight size={16} /></a>
         </div>
-
-        {/* Mobile Navigation */}
-        <motion.div
-          initial={{ opacity: 0, height: 0 }}
-          animate={{
-            opacity: isOpen ? 1 : 0,
-            height: isOpen ? "auto" : 0,
-          }}
-          transition={{ duration: 0.3 }}
-          className="md:hidden overflow-hidden"
-        >
-          <div className="py-4 space-y-4 border-t border-cyan-500/20">
-            {navItems.map((item, index) => (
-              <motion.a
-                key={item.name}
-                href={item.href}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{
-                  opacity: isOpen ? 1 : 0,
-                  x: isOpen ? 0 : -20,
-                }}
-                transition={{ duration: 0.3, delay: index * 0.1 }}
-                onClick={() => setIsOpen(false)}
-                className="block text-foreground/80 hover:text-cyan-400 transition-colors duration-200 font-medium"
-              >
-                {item.name}
-              </motion.a>
-            ))}
-            
-            {/* Mobile Theme Toggle */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{
-                opacity: isOpen ? 1 : 0,
-                x: isOpen ? 0 : -20,
-              }}
-              transition={{ duration: 0.3, delay: navItems.length * 0.1 }}
-              className="pt-4 border-t border-cyan-500/20"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-foreground/80 font-medium">Theme</span>
-                <ThemeToggle />
-              </div>
-            </motion.div>
-          </div>
-        </motion.div>
       </div>
-    </motion.nav>
+      <span className="read-progress" aria-hidden />
+    </header>
   );
 }

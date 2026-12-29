@@ -1,261 +1,111 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useInView } from "react-intersection-observer";
-import { GraduationCap, Code, Heart, Zap, Globe, Briefcase, BookOpen, Dumbbell, Gamepad2 } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import MagneticHover from "@/components/ui/magnetic-hover";
-import TechIcon from "@/components/ui/tech-icon";
-import PersonalGallery from "@/components/ui/personal-gallery";
 import Image from "next/image";
+import { MapPin } from "lucide-react";
+import { useState } from "react";
+import ChapterHead from "./chapter-head";
 
-const skills = [
-  { name: "Frontend", icon: Code, items: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Three.js"] },
-  { name: "Backend", icon: Zap, items: ["Node.js", "Python", "Java", "Spring Boot", "PostgreSQL"] },
-  { name: "Mobile", icon: Globe, items: ["HarmonyOS", "ArkTS", "React Native", "Flutter", "Android"] },
-  { name: "AI & Data", icon: Heart, items: ["Machine Learning", "Data Analysis", "TensorFlow", "PyTorch"] },
+const languages = [
+  { id: "zh-CN", label: "中文" },
+  { id: "en", label: "English" },
+] as const;
+
+type Language = (typeof languages)[number]["id"];
+
+const honors = [
+  {
+    year: "2024",
+    "zh-CN": ["中国国际大学生创新大赛", "金奖"],
+    en: ["China International College Students’ Innovation Competition", "Gold Award"],
+  },
+  {
+    year: "2024",
+    "zh-CN": ["华为 HarmonyOS 菁英班", "二等奖学金"],
+    en: ["Huawei HarmonyOS Elite Program", "Second-Class Scholarship"],
+  },
+  {
+    year: "2025",
+    "zh-CN": ["浙江大学计算机学院", "校园明星"],
+    en: ["College of Computer Science and Technology, Zhejiang University", "Campus Star"],
+  },
 ];
 
-const stats = [
-  { number: "21", label: "Years Old" },
-  { number: "ZJU", label: "University" },
-  { number: "2026", label: "Graduation Year" },
-  { number: "2+", label: "Internships" },
-];
-
-const interests = [
-  { name: "Fitness", icon: Dumbbell, description: "Staying healthy and strong" },
-  { name: "Anime", icon: BookOpen, description: "Cyberpunk 2077 & more" },
-  { name: "Gaming", icon: Gamepad2, description: "Strategy & adventure games" },
-  { name: "Investment", icon: Briefcase, description: "Financial markets & tech stocks" },
-];
-
+function Biography({ language }: { language: Language }) {
+  const english = language === "en";
+  return (
+    <>
+      {english ? (
+        <>
+          <p>I came to <strong>Zhejiang University</strong> in 2022 to study software engineering. After graduating in 2026, I stayed at ZJU to pursue a master’s degree in computer science.</p>
+          <p>As an undergraduate, I led the software team at ZJU’s X-Lab. My teammates and I also built Q-Cloud (<span lang="zh-CN">量子云桥</span>), an interactive canvas for designing quantum circuits.</p>
+          <p>My journey includes a rewarding internship at <strong>Huawei Technologies</strong> in 2024, where I worked on OpenHarmony’s graphics and testing libraries using ArkTS. I received a second-class scholarship through Huawei’s HarmonyOS Elite Program. In 2025, I spent three months as an R&amp;D intern at <strong>ONE2X</strong>, an AI startup, helping build and beta-test an early version of <strong>Medeo</strong>, a video creation tool.</p>
+          <p>Beyond coding, I’m passionate about fitness, anime (especially <i>Cyberpunk: Edgerunners</i>), gaming, investing, and exploring history. There’s a line by Ouyang Xiu that I keep coming back to.</p>
+        </>
+      ) : (
+        <>
+          <p>2022 年，我来到<strong>浙江大学</strong>读软件工程。2026 年本科毕业后，我留在浙大继续读计算机硕士。</p>
+          <p>本科期间，我在浙大 X-Lab 担任软件团队负责人，也和队友一起做了「量子云桥」。用它就能在一张画布上搭建量子电路。</p>
+          <p>2024 年，我在<strong>华为</strong>实习，用 ArkTS 开发和测试 OpenHarmony 的绘图接口，获得了华为 HarmonyOS 菁英班二等奖学金。2025 年，我在 AI 创业公司 <strong>ONE2X</strong> 做了三个月的研发实习生，参与了视频创作工具 <strong>Medeo</strong> 的早期开发和公测。</p>
+          <p>合上电脑后，我喜欢健身、打游戏、看动漫，尤其喜欢《赛博朋克：边缘行者》。我也爱翻历史书，对投资很感兴趣。欧阳修有句话，我一直记在心里。</p>
+        </>
+      )}
+      <blockquote>
+        <span lang="zh-CN">夫祸患常积于忽微，而智勇多困于所溺。</span>
+        {english && <span>Trouble often grows from the little things we overlook. Even the wise and brave can be trapped by what they love.</span>}
+        <cite>{english ? "Ouyang Xiu" : "欧阳修《伶官传序》"}</cite>
+      </blockquote>
+      {english ? (
+        <p>My coding philosophy is simple. <strong className="bio-motto">vibe coding is all you need</strong> — letting creativity and intuition guide the development process.</p>
+      ) : (
+        <p>我的编程哲学很简单。<strong className="bio-motto" lang="en">vibe coding is all you need</strong>，让创意和直觉带路。</p>
+      )}
+    </>
+  );
+}
 
 export default function AboutSection() {
-  const [ref, inView] = useInView({
-    triggerOnce: true,
-    threshold: 0.1,
-  });
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.2,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6 },
-    },
-  };
+  const [language, setLanguage] = useState<Language>("zh-CN");
+  const english = language === "en";
 
   return (
-    <section ref={ref} className="min-h-screen py-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl sm:text-5xl font-bold mb-6 bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent">
-            About Me
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Passionate full-stack developer who loves turning ideas into reality through clean, efficient code.
-          </p>
-        </motion.div>
-
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate={inView ? "visible" : "hidden"}
-          className="grid grid-cols-1 lg:grid-cols-3 gap-12 mb-16"
-        >
-          {/* Profile Image */}
-          <motion.div variants={itemVariants} className="flex justify-center lg:justify-start">
-            <div className="relative">
-              <div className="w-48 h-48 rounded-full overflow-hidden border-4 border-cyan-500/30 shadow-2xl shadow-cyan-500/20">
-                <Image
-                  src="/wenhaogege.jpeg"
-                  alt="wenhaogege Profile"
-                  width={192}
-                  height={192}
-                  className="w-full h-full object-cover"
-                  priority
-                />
+    <section id="about" className="about chapter" data-chapter="titan">
+      <ChapterHead index={2} />
+      <div id="biography" className="wrap chapter-body">
+        <div className="about-layout" lang={language}>
+          <figure className="portrait">
+            <Image src="/life/coast.webp" alt={english ? "Wenhao wearing sunglasses on the coast of Zhoushan" : "戴着墨镜站在舟山海边的文豪"} unoptimized width={1080} height={1440} />
+            <figcaption>
+              <MapPin aria-hidden="true" size={16} />
+              <span>{english ? "Zhoushan" : "舟山"}</span>
+              <span>{english ? "Junior year" : "大三"}</span>
+            </figcaption>
+          </figure>
+          <div className="bio">
+            <div className="bio-header">
+              <h3>{english ? <>Hi! I’m <em>Wenhao</em>.</> : <>嗨！我是<em>文豪</em>。</>}</h3>
+              <div className="bio-language with-js" role="group" aria-label={english ? "Biography language" : "个人介绍语言"}>
+                {languages.map(({ id, label }) => (
+                  <button key={id} type="button" lang={id} aria-pressed={language === id}
+                    aria-controls="bio-copy bio-honors" onClick={() => setLanguage(id)}>
+                    {label}
+                  </button>
+                ))}
               </div>
-              <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-cyan-500/20 to-purple-500/20 pointer-events-none"></div>
             </div>
-          </motion.div>
-
-          {/* About Text */}
-          <motion.div variants={itemVariants} className="space-y-6 lg:col-span-2">
-            <div className="prose prose-invert max-w-none">
-              <p className="text-lg text-muted-foreground leading-relaxed">
-                Hi! I&apos;m <span className="text-cyan-400 font-semibold">Wenhao</span>, 
-                a passionate 21-year-old Software Engineering student at <span className="text-cyan-400 font-semibold">Zhejiang University</span>. 
-                Enrolled in 2022, I&apos;m set to graduate in 2026 before continuing with graduate studies.
-              </p>
-              <p className="text-lg text-muted-foreground leading-relaxed">
-                My journey includes a rewarding internship at <span className="text-cyan-400 font-semibold">Huawei Technologies</span> in 2024, 
-                where I focused on <span className="text-cyan-400 font-semibold">HarmonyOS</span> development using <span className="text-cyan-400 font-semibold">ArkTS</span>, 
-                contributing to fundamental rendering libraries and testing frameworks. This achievement earned me the 
-                <span className="text-yellow-400 font-semibold">Huawei Elite Class Second-Class Scholarship</span>. 
-                Additionally, I completed a dynamic 3-month stint at an AI startup in 2025, gaining cutting-edge AI/ML experience.
-              </p>
-              <p className="text-lg text-muted-foreground leading-relaxed">
-                Beyond coding, I&apos;m passionate about fitness, anime (especially Cyberpunk 2077), gaming, investment, 
-                and exploring history. I believe in the philosophy: 
-                <em className="text-cyan-300 block mt-2 text-center font-medium">
-                  &ldquo;夫祸患常积于忽微，而智勇多困于所溺&rdquo;
-                </em>
-              </p>
-              <p className="text-lg text-muted-foreground leading-relaxed">
-                My coding philosophy is simple: <span className="text-cyan-400 font-semibold">vibe coding is all you need</span> — 
-                letting creativity and intuition guide the development process.
-              </p>
+            <div id="bio-copy" className="bio-copy">
+              <Biography language={language} />
             </div>
-
-            <div className="flex items-center gap-4 text-muted-foreground">
-              <GraduationCap className="w-5 h-5 text-cyan-400" />
-              <span>Lifelong learner, always growing</span>
-            </div>
-          </motion.div>
-        </motion.div>
-
-        {/* Stats */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate={inView ? "visible" : "hidden"}
-          className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16"
-        >
-          {stats.map((stat) => (
-            <motion.div
-              key={stat.label}
-              variants={itemVariants}
-              whileHover={{ scale: 1.05 }}
-              className="text-center p-6 rounded-lg border border-cyan-500/20 bg-background/50 backdrop-blur-sm"
-            >
-              <div className="text-3xl font-bold text-cyan-400 mb-2">
-                {stat.number}
-              </div>
-              <div className="text-sm text-muted-foreground">
-                {stat.label}
-              </div>
-            </motion.div>
+          </div>
+        </div>
+        <ul className="honors" id="bio-honors" lang={language} aria-label={english ? "Honors and awards" : "奖项与荣誉"}>
+          {honors.map(award => (
+            <li key={award.en[0]}>
+              <time dateTime={award.year}>{award.year}</time>
+              <span>{award[language][0]}</span>
+              <b>{award[language][1]}</b>
+            </li>
           ))}
-        </motion.div>
-
-        {/* Skills Grid */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate={inView ? "visible" : "hidden"}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16"
-        >
-          {skills.map((skill) => (
-            <motion.div key={skill.name} variants={itemVariants}>
-              <MagneticHover strength={0.2} range={80}>
-                <Card className="group border-cyan-500/20 bg-background/50 backdrop-blur-sm hover:border-cyan-500/40 transition-all duration-300 h-full">
-                  <CardContent className="p-6">
-                  <div className="flex items-center gap-3 mb-4">
-                    <skill.icon className="w-6 h-6 text-cyan-400" />
-                    <h3 className="text-lg font-semibold text-cyan-400">
-                      {skill.name}
-                    </h3>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    {skill.items.map((item) => (
-                      <div
-                        key={item}
-                        className="flex items-center gap-2 text-sm text-muted-foreground bg-cyan-500/10 px-3 py-2 rounded-lg border border-cyan-500/20 hover:bg-cyan-500/20 transition-colors"
-                      >
-                        <TechIcon name={item} className="w-4 h-4 flex-shrink-0" />
-                        <span className="truncate">{item}</span>
-                      </div>
-                    ))}
-                  </div>
-                  </CardContent>
-                </Card>
-              </MagneticHover>
-            </motion.div>
-          ))}
-        </motion.div>
-
-        {/* Personal Photo Gallery */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          viewport={{ once: true }}
-          className="text-center mb-12"
-        >
-          <h3 className="text-2xl font-bold mb-4 bg-gradient-to-r from-cyan-400 to-purple-600 bg-clip-text text-transparent">
-            Personal Gallery
-          </h3>
-          <p className="text-muted-foreground max-w-2xl mx-auto mb-8">
-            Moments and memories that inspire me - from favorite anime to travel adventures.
-          </p>
-          <PersonalGallery />
-        </motion.div>
-
-        {/* Personal Interests */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          viewport={{ once: true }}
-          className="text-center mb-12 mt-16"
-        >
-          <h3 className="text-2xl font-bold mb-4 bg-gradient-to-r from-cyan-400 to-purple-600 bg-clip-text text-transparent">
-            Personal Interests
-          </h3>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            Life is about balance. Here&apos;s what keeps me inspired outside of coding.
-          </p>
-        </motion.div>
-
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate={inView ? "visible" : "hidden"}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16"
-        >
-          {interests.map((interest) => (
-            <motion.div key={interest.name} variants={itemVariants}>
-              <MagneticHover strength={0.2} range={80}>
-                <Card className="group border-purple-500/20 bg-background/50 backdrop-blur-sm hover:border-purple-500/40 transition-all duration-300 h-full text-center">
-                <CardContent className="p-6">
-                  <div className="flex flex-col items-center gap-3">
-                    <div className="p-3 rounded-full bg-purple-500/10 border border-purple-500/20">
-                      <interest.icon className="w-6 h-6 text-purple-400" />
-                    </div>
-                    <h3 className="text-lg font-semibold text-purple-400">
-                      {interest.name}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                      {interest.description}
-                    </p>
-                  </div>
-                </CardContent>
-                </Card>
-              </MagneticHover>
-            </motion.div>
-          ))}
-        </motion.div>
-
+        </ul>
       </div>
     </section>
   );

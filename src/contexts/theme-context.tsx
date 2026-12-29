@@ -3,66 +3,51 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
 type Theme = "dark" | "light";
-
-interface ThemeContextType {
+type Settings = {
   theme: Theme;
-  toggleTheme: () => void;
-}
+  toggleTheme(): void;
+  still: boolean;
+  toggleMotion(): void;
+};
 
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+const ThemeContext = createContext<Settings | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("dark");
-  const [mounted, setMounted] = useState(false);
+  const [theme,setTheme] = useState<Theme>("dark");
+  const [still,setStill] = useState(true);
 
   useEffect(() => {
-    setMounted(true);
-    // Check localStorage or system preference
-    const savedTheme = localStorage.getItem("theme") as Theme;
-    if (savedTheme) {
-      setTheme(savedTheme);
-    } else {
-      // Check system preference
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      setTheme(prefersDark ? "dark" : "light");
+    setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function sync() {
+      let paused = mq.matches;
+      try { paused ||= localStorage.getItem("wenhao-still") === "1"; } catch {}
+      setStill(paused);
+      document.documentElement.dataset.still = String(paused);
     }
+    sync();
+    mq.addEventListener("change",sync);
+    return () => mq.removeEventListener("change",sync);
   }, []);
 
-  useEffect(() => {
-    if (!mounted) return;
-
-    const root = window.document.documentElement;
-    
-    if (theme === "dark") {
-      root.classList.add("dark");
-      root.classList.remove("light");
-    } else {
-      root.classList.add("light");
-      root.classList.remove("dark");
-    }
-    
-    localStorage.setItem("theme", theme);
-  }, [theme, mounted]);
-
-  const toggleTheme = () => {
-    setTheme(prev => prev === "dark" ? "light" : "dark");
-  };
-
-  if (!mounted) {
-    return null; // Avoid hydration mismatch
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    setTheme(next);
+    try { localStorage.setItem("theme",next); } catch {}
   }
 
-  return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  function toggleMotion() {
+    document.documentElement.dataset.still = String(!still);
+    setStill(!still);
+    try { localStorage.setItem("wenhao-still",still ? "0" : "1"); } catch {}
+  }
+
+  return <ThemeContext.Provider value={{theme,toggleTheme,still,toggleMotion}}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {
-  const context = useContext(ThemeContext);
-  if (context === undefined) {
-    throw new Error("useTheme must be used within a ThemeProvider");
-  }
-  return context;
+  const value = useContext(ThemeContext);
+  if (!value) throw new Error("useTheme must be used within a ThemeProvider");
+  return value;
 }

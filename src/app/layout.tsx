@@ -1,52 +1,49 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import "@fontsource-variable/space-grotesk/index.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./globals.css";
 import { ThemeProvider } from "@/contexts/theme-context";
+import PointerLight from "@/components/pointer-light";
+import Navigation from "@/components/navigation";
+import ContactSection from "@/components/contact-section";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const title = "文豪 Wenhao · 做自己人生的甲方";
+const description = "做自己人生的甲方。我是文豪，浙大计算机研究生。来看看我在 ONE2X 参与的 Medeo、开源项目、喜欢的作品和旅行照片。";
+const images = [{ url: "/visuals/lucy.webp", width: 1920, height: 1080, alt: "《赛博朋克：边缘行者》第一季 · 露西" }];
 
 export const metadata: Metadata = {
-  title: "wenhaogege - Full Stack Developer & AI Enthusiast",
-  description: "Personal blog of wenhaogege - Full Stack Developer specializing in Next.js, HarmonyOS development, and AI applications. Software Team Lead at Zhejiang University Xlab.",
-  keywords: ["Full Stack Developer", "Next.js", "HarmonyOS", "ArkTS", "AI", "Machine Learning", "Software Development", "Zhejiang University"],
-  authors: [{ name: "wenhaogege", url: "https://github.com/wenhaogege66" }],
-  creator: "wenhaogege",
-  publisher: "wenhaogege",
+  metadataBase: new URL("https://wenhaogege.dpdns.org"),
+  title: { default: title, template: "%s · 文豪 Wenhao" },
+  description,
+  authors: [{ name: "文豪", url: "https://github.com/wenhaogege66" }],
   openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://wenhaogege.dpdns.org",
-    title: "wenhaogege",
-    description: "Personal blog sharing insights on modern web development, HarmonyOS development, and AI applications.",
-    siteName: "wenhaogege's Blog",
+    type: "website", locale: "zh_CN", url: "/", title, description, siteName: "Wenhao", images,
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "wenhaogege - Full Stack Developer & AI Enthusiast",
-    description: "Personal blog sharing insights on modern web development, HarmonyOS development, and AI applications.",
-  },
+  twitter: { card: "summary_large_image", title, description, images },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+const restoreTheme = "try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light';if(localStorage.getItem('wenhao-still')==='1')document.documentElement.dataset.still='true'}catch{}";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+    <html lang="zh-CN" data-theme="dark" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: restoreTheme }} /></head>
+      <body>
+        <noscript><style>{`
+          .with-js{display:none!important}
+          @media(max-width:830px) {
+            .mast{position:absolute}
+            .nav-list{display:flex;justify-content:space-between;gap:0;padding:5px var(--gutter)}
+            .nav-list a{padding:0;font-size:13px}
+            .hero-inner{padding-top:136px}
+          }
+        `}</style></noscript>
         <ThemeProvider>
+          <a href="#main" className="skip-link">跳到正文</a>
+          <PointerLight />
+          <Navigation />
           {children}
+          <ContactSection />
         </ThemeProvider>
       </body>
     </html>

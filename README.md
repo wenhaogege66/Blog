@@ -1,182 +1,83 @@
-# Wenhao's Personal Blog 🚀
+# 你好，我是文豪
 
-A modern, interactive personal blog built with Next.js 14, showcasing my journey as a full-stack developer, projects, and personal experiences.
+**做自己人生的甲方**
 
-![Next.js](https://img.shields.io/badge/Next.js-15.5.0-black?style=flat-square&logo=next.js)
-![React](https://img.shields.io/badge/React-19.1.0-blue?style=flat-square&logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&logo=typescript)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38B2AC?style=flat-square&logo=tailwind-css)
+首页从《赛博朋克：边缘行者》第一季开始。向下滚动，依次经过《蜘蛛侠》的项目区、《进击的巨人》的个人介绍和《鬼灭之刃》的生活爱好与相册。往上滚动可以沿原路返回。滚轮、触控板、竖向滑动和键盘翻页都使用浏览器的原生滚动。导航栏可以暂停动效、切换日夜模式。
 
-## ✨ Features
+## 本地预览
 
-### 🎨 Modern Design
-- **Dark Theme**: Cyberpunk-inspired design with neon accents
-- **Smooth Animations**: Framer Motion powered transitions and interactions
-- **3D Graphics**: Three.js integration for immersive backgrounds
-- **Responsive Layout**: Mobile-first design that works on all devices
+使用 Node.js 20 或更新版本，包管理器使用项目指定的 pnpm。
 
-### 📸 Personal Touch
-- **Photo Gallery**: Interactive lightbox gallery showcasing personal moments, anime favorites, and travel memories
-- **About Section**: Comprehensive profile with skills, experience, and interests
-- **Project Showcase**: GitHub integration displaying my latest work
-- **Blog Posts**: Markdown/MDX support for writing technical articles
-
-### ⚡ Performance
-- **Next.js 15 App Router**: Latest routing and rendering features
-- **Image Optimization**: Automatic image compression and lazy loading
-- **Static Generation**: Pre-rendered pages for lightning-fast loads
-- **SEO Optimized**: Proper meta tags and structured data
-
-### 🎯 Interactive Elements
-- **Cursor Effects**: Custom cursor trail and click ripples
-- **Scroll Animations**: Elements animate into view as you scroll
-- **Smooth Scrolling**: Enhanced scroll behavior for better UX
-- **Back to Top**: Quick navigation button
-
-## 🛠️ Tech Stack
-
-### Frontend
-- **Framework**: Next.js 15.5.0 with App Router
-- **UI Library**: React 19.1.0
-- **Language**: TypeScript 5
-- **Styling**: Tailwind CSS 4 + shadcn/ui components
-- **Animations**: Framer Motion 12
-- **3D Graphics**: Three.js + React Three Fiber
-
-### Content Management
-- **Format**: Markdown/MDX
-- **Parser**: gray-matter for frontmatter
-- **Processing**: remark + rehype plugins
-- **Syntax Highlighting**: rehype-highlight
-
-### Development Tools
-- **Package Manager**: pnpm
-- **Linting**: ESLint
-- **Type Checking**: TypeScript strict mode
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js 20+
-- pnpm (recommended) or npm
-
-### Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/yourusername/blog.git
-cd blog
-
-# Install dependencies
-pnpm install
-
-# Run development server
+```sh
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to view the blog.
+开发版默认在 [localhost:3000](http://localhost:3000) 打开。检查并预览生产版本时，先停掉开发服务器，然后运行以下命令。
 
-### Build for Production
-
-```bash
-# Create optimized production build
+```sh
+pnpm lint
+pnpm exec tsc --noEmit
 pnpm build
-
-# Start production server
-pnpm start
+pnpm start --hostname 127.0.0.1 --port 3197
 ```
 
-## 📁 Project Structure
+生产预览在 [127.0.0.1:3197](http://127.0.0.1:3197) 打开。修改源文件后需要重新构建生产版。
 
+## 页面和内容
+
+| 页面 | 内容从哪里来 |
+| --- | --- |
+| `/` | `src/app/page.tsx` 安排浏览顺序，`hero-section.tsx` 是开场，`chapter-head.tsx` 维护另外三幕的标题与入口 |
+| `/#projects`、`/#medeo` | 项目开场、Medeo 介绍和官网截图，后接三个开源项目 |
+| `/#about`、`/#biography` | `src/components/about-section.tsx` 维护中英文自述、座右铭与荣誉 |
+| `/#hobbies`、`/#interests` | `src/components/hobbies.tsx` 维护专辑、书架、电影、动漫、游戏和贵州美食。内容与图片取景范围在 `src/lib/interests.ts` |
+| `/projects` | `projects-section.tsx` 维护 ONE2X 实习和六个开源项目，`medeo-reel.tsx` 维护截图、顺序与出处 |
+| `/experience` | `experience-section.tsx` 按年份倒序排列 |
+| `/#life`、`/life` | `src/lib/photos.ts` 维护相册，`life-section.tsx` 的 `previewIds` 选出首页的四张照片 |
+
+### 滚动与画面
+
+- `src/components/story-stage.tsx` 根据各节在文档中的位置显示画面。首屏之后只在滚动、鼠标移动、尺寸变化、偏好变更等事件发生时更新绘制。切换自述语言、旋转手机或从子页返回时，布局变化会触发重新测量。
+- `src/lib/chapters.ts` 计算进度、暗度和三条分界线。SVG 描边与 CSS 裁切共用坐标。两幕相接时，两幅静态画面同时可见。正文滚入视野后，衬底自动变暗。
+- `src/lib/scenes.ts` 维护剧照、光效用色和出处，`src/app/story.css` 负责分镜和章节样式。原图位于 `public/visuals/`，首页字标见 `src/components/wordmark.tsx`。
+- `src/lib/scene-lights.ts` 在四幕之间共享一张画布。`src/lib/field.ts` 绘制粒子，`src/lib/sculptures.ts` 用 WebGL 2 绘制晶体、六边形隧道、黄铜刻度环与水流。`src/lib/projection.ts` 管理桌面和手机画面的构图。WebGL 不可用时自动回退到 Canvas 2D。系统要求减少动态效果或用户暂停时，保留章节切换，移除装饰转场。主题与动效偏好存在本机，场景只由滚动位置决定。
+
+使用支持直接运行 TypeScript 的 Node.js 版本（本机用 Node.js 26）执行 `pnpm test:scroll` 可检查正反向进度、长短文案重排、遮罩与描边对齐、不同屏幕上的 3D 构图。日常开发仍使用上面的命令。
+
+### 交互设计参考
+
+| 参考项目 | 在这个站点的取舍 |
+| --- | --- |
+| [Jonathan Jesni 的作品站](https://github.com/Jonathan-Jesni/portfolio-ver-2/blob/main/components/StackTransitions.tsx) | 文字有视差，测量用的章节容器保持稳定。同一位置来回滚动会落在同一幅构图。 |
+| [Codrops · Seam Transitions](https://github.com/codrops/SeamTransitions) | 转场交界有自己的造型。项目、经历和爱好分别使用漫画闪电、碎石与余烬、水波。 |
+| [Drei · ScrollControls](https://github.com/pmndrs/drei/blob/master/src/web/ScrollControls.tsx) | 把进度映射到各段自己的范围，正文长度变化后也能准确定位。 |
+| [Brittany Chiang 的作品站](https://github.com/bchiang7/v4) | 大幅动效留在章节之间，读项目、履历时让文字与图片占据主要视野。 |
+
+### 素材与旧链接
+
+更换图片时同步维护 [素材清单](CREDITS.md) 和页脚所用的 `src/lib/credits.json`。替换首页四幅主画面或 Medeo 截图后，可运行 `pnpm previews` 重新生成缩略图。唱片、书封、剧照、游戏、美食、相册和产品截图均可放大，用左右方向键或手势切换，按 Escape 关闭。
+
+原来的 `/#blog` 和 `/blog/…` 入口回到首页。历史 Markdown 文件留在 `content/posts/`，不会生成文章页、订阅源或列表接口。
+
+## 补充生活照片
+
+将原片放在网站目录外。用一个独立的英文编号生成两份 WebP，脚本会按拍摄方向旋转，去掉照片元数据并拒绝覆盖已有文件。
+
+```sh
+pnpm photo "/path/to/photo.jpg" hangzhou-01
 ```
-/
-├── src/
-│   ├── app/                 # Next.js App Router pages
-│   │   ├── page.tsx        # Homepage
-│   │   ├── blog/           # Blog pages
-│   │   └── experience/     # Experience page
-│   ├── components/         # React components
-│   │   ├── ui/            # Reusable UI components
-│   │   ├── about-section.tsx
-│   │   ├── hero-section.tsx
-│   │   └── ...
-│   └── lib/               # Utility functions
-├── public/                # Static assets
-│   ├── personal/         # Personal photo gallery
-│   └── ...
-├── content/              # Markdown blog posts
-│   └── posts/
-└── CLAUDE.md            # AI assistant guidelines
+
+在 `src/lib/photos.ts` 的数组中按时间顺序补一行。示例中的最后一项是缩略图取景位置，默认居中。分类支持「旅行」「校园」「日常」。
+
+```ts
+shot("hangzhou-01", "研一", "日常", "杭州 · 雨后", "雨后桥边的倒影", "散步时拍的一张。", "50% 45%"),
 ```
 
-## 📝 Adding Content
+脚本会将大图和缩略图写到 `public/life/`。发布前检查画面中是否有不宜公开的证件、二维码、地址或人脸。原图目录 `source-media/` 仅供本地留存，不在静态站点或后续提交中。
 
-### Blog Posts
+## 资料说明
 
-Create a new `.md` file in `content/posts/`:
+[Medeo 官网页面](https://www.medeo.app/)的五张截图采集于 2026 年 12 月。第六张是个人主页原先保留的早期界面。官网现有功能和个人实习职责分栏说明。[ONE2X 融资报道](https://finance.sina.com.cn/7x24/2025-12-05/doc-infzuerw8227620.shtml)采用 2025 年 12 月 A 轮完成后的累计口径。
 
-```markdown
----
-title: "Your Post Title"
-date: "2025-01-22"
-excerpt: "Brief description"
-tags: ["tag1", "tag2"]
-published: true
----
-
-Your content here...
-```
-
-### Personal Photos
-
-Add images to `public/personal/` and they'll automatically appear in the gallery on the About page.
-
-## 🎨 Customization
-
-### Theme Colors
-Edit `tailwind.config.js` to customize the color scheme.
-
-### Components
-All components are in `src/components/` and can be modified independently.
-
-### Content Sections
-Edit section components in `src/components/` to customize layout and content.
-
-## 🌐 Deployment
-
-### Vercel (Recommended)
-This project is optimized for Vercel deployment:
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/yourusername/blog)
-
-### Manual Deployment
-1. Build the project: `pnpm build`
-2. Deploy the `.next` folder to your hosting provider
-3. Ensure Node.js 20+ is available on the server
-
-## 📄 License
-
-This project is open source and available under the [MIT License](LICENSE).
-
-## 🤝 Contributing
-
-Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/yourusername/blog/issues).
-
-## 👤 Author
-
-**Wenhao (wenhaogege)**
-- GitHub: [@yourusername](https://github.com/yourusername)
-- University: Zhejiang University (ZJU)
-- Graduation: 2026
-
-## 🙏 Acknowledgments
-
-- [Next.js](https://nextjs.org/) - The React framework
-- [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS framework
-- [Framer Motion](https://www.framer.com/motion/) - Animation library
-- [shadcn/ui](https://ui.shadcn.com/) - Beautiful UI components
-- [Three.js](https://threejs.org/) - 3D graphics library
-
----
-
-⭐ If you found this project helpful, please consider giving it a star!
+项目与联系方式见 [@wenhaogege66](https://github.com/wenhaogege66)。

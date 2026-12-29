@@ -1,28 +1,9 @@
-import { Metadata } from "next";
 import ExperienceSection from "@/components/experience-section";
-import CursorTrail from "@/components/ui/cursor-trail";
-import ClickRipple from "@/components/ui/click-ripple";
 
-export const metadata: Metadata = {
-  title: "Experience - Wenhao's Blog",
-  description: "Professional experience and internships in tech industry, including Huawei and AI startup roles.",
-  keywords: ["experience", "internship", "Huawei", "AI startup", "software engineer", "career"],
+const description = "在浙大带过 X-Lab 软件团队，参加过创赛，也先后去了华为和 ONE2X 实习。这是文豪一路走来的经历。";
+export const metadata = {
+  title: "我的经历", description, alternates: {canonical: "/experience"},
+  openGraph: {title:"我的经历 · 文豪 Wenhao", description, url:"/experience", images:["/visuals/eren.webp"]},
 };
 
-export default function ExperiencePage() {
-  return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
-      <div className="absolute inset-0 opacity-20" style={{
-        backgroundImage: `url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32' fill='none' stroke='rgb(148 163 184 / 0.05)'%3E%3Cpath d='m0 .5 32 32M31.5 0 0 32'/%3E%3C/svg%3E")`
-      }}></div>
-      
-      {/* Cursor Effects */}
-      <CursorTrail />
-      <ClickRipple />
-      
-      <div className="relative z-10">
-        <ExperienceSection />
-      </div>
-    </main>
-  );
-}
+export default ExperienceSection;

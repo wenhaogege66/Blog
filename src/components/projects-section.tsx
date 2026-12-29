@@ -1,293 +1,91 @@
-"use client";
+import { ArrowUpRight, Github } from "lucide-react";
+import Image from "next/image";
+import ChapterHead from "./chapter-head";
+import MedeoReel from "./medeo-reel";
 
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { Github, Loader2, ExternalLink, Star, Code, Smartphone, Heart } from "lucide-react";
-import ProjectCard from "@/components/project-card";
-import NeonButton from "@/components/ui/neon-button";
-import { fetchGitHubRepos } from "@/lib/github";
-import { Card, CardContent } from "@/components/ui/card";
-import LazyImage from "@/components/ui/lazy-image";
+const projects = [
+  {
+    name: "学迹 StudyTrace", cover: "study", repo: "studytrace",
+    text: "把学习任务拆成几步。计时结束后，沿着时间线回看自己卡在哪里，给下次学习留一条建议。",
+  },
+  {
+    name: "DISCO", cover: "disco", repo: "DISCO",
+    text: "下一次会喜欢什么？我的本科毕设用离散扩散模型预测物品的语义编号，在 Yelp 数据上和 DreamRec 做了对比。",
+  },
+  {
+    name: "合拍 Hopa", cover: "hopa", repo: "Hopa_Android",
+    text: "周末去哪儿？把预算和时间上的分歧变成小怪兽，和朋友组队答题，一起敲定出行计划。",
+  },
+  {
+    name: "Quantum Composer", cover: "quantum", repo: "Quantum_composer",
+    text: "在画布上搭一条量子电路，用布洛赫球观察量子态，再切换到代码视图，对照两种写法。",
+  },
+  {
+    name: "微积分助教", cover: "calculus", repo: "Calculus-plug-in",
+    text: "把手写的解题过程传进浏览器，检查公式有没有识别错，再逐步查看 AI 给出的批改建议。",
+  },
+  {
+    name: "分布式 MiniSQL", cover: "minisql", repo: "Distributed-minisql",
+    text: "一条查询怎么找到分散在多个节点的数据？这个团队项目探索了数据分片、范围查询和节点故障恢复。",
+  },
+];
 
-interface GitHubRepo {
-  id: number;
-  name: string;
-  full_name: string;
-  description: string | null;
-  html_url: string;
-  homepage: string | null;
-  topics: string[];
-  stargazers_count: number;
-  forks_count: number;
-  language: string | null;
-  created_at: string;
-  updated_at: string;
-  pushed_at: string;
+export function MedeoSection({ home=false }: { home?:boolean }) {
+  const Heading = home ? "h3" : "h2";
+  const Subheading = home ? "h4" : "h3";
+  return (
+    <section className="feature" id="medeo" aria-labelledby="medeo-title">
+      <div className="feature-info feature-summary">
+        <p className="role"><span/> ONE2X · 研发实习生 <time>2025.04 — 07</time></p>
+        <Heading id="medeo-title">Medeo<span>.</span></Heading>
+        <p className="tagline">用对话剪出一条视频</p>
+        <p>给 Medeo 一句想法、一张图或一条参考视频，它就能写脚本、生成分镜、完成初剪。想换个镜头、加句字幕，接着聊就行。</p>
+      </div>
+      <MedeoReel />
+      <div className="feature-info feature-work">
+        <Subheading className="my-role">我做了什么</Subheading>
+        <p>我在北京一生智能科技（ONE2X）参与了 Medeo 早期版本的开发和公测。</p>
+        <dl className="contributions">
+          <div><dt>后端</dt><dd>为视频处理任务开发后端基础服务。</dd></div>
+          <div><dt>AI 工作流</dt><dd>把素材处理、视频生成等步骤串成自动化流程。</dd></div>
+          <div><dt>智能体</dt><dd>参与开发剪辑助手，让它能自动执行部分剪辑操作。</dd></div>
+        </dl>
+        <p className="funding">
+          据 <a href="https://finance.sina.com.cn/7x24/2025-12-05/doc-infzuerw8227620.shtml" target="_blank" rel="noopener noreferrer">2025 年 12 月的报道<ArrowUpRight size={13}/></a>，ONE2X 完成 A 轮后，累计融资<strong>接近 2,300 万美元</strong>。
+        </p>
+        <a className="arrow-link website-link" href="https://www.medeo.app/" target="_blank" rel="noopener noreferrer">访问 Medeo 官网 <ArrowUpRight size={17}/></a>
+      </div>
+    </section>
+  );
+}
+
+export function ProjectGrid({ preview=false }: {preview?:boolean}) {
+  return (
+    <section className="github-block" aria-label="开源项目">
+      {preview ? null : <h2>开源项目</h2>}
+      <div className="project-grid">
+        {(preview ? projects.slice(0,3) : projects).map(project => (
+          <a key={project.cover} className="project" href={"https://github.com/wenhaogege66/" + project.repo}
+            target="_blank" rel="noopener noreferrer" aria-label={project.name + " · GitHub 仓库"}>
+            <div className="project-art">
+              <Image src={"/" + project.cover + ".webp"} alt="" width={816} height={336} unoptimized />
+            </div>
+            <h3>{project.name} <span><Github size={17} /> <ArrowUpRight size={16}/></span></h3>
+            <p>{project.text}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 export default function ProjectsSection() {
-  const [repos, setRepos] = useState<GitHubRepo[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const loadRepos = async () => {
-      try {
-        setLoading(true);
-        const data = await fetchGitHubRepos();
-        setRepos(data);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load projects");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadRepos();
-  }, []);
-
   return (
-    <section className="min-h-screen py-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl sm:text-5xl font-bold mb-6 bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent">
-            Featured Projects
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            A showcase of my latest work, open-source contributions, and experiments with cutting-edge technologies.
-          </p>
-        </motion.div>
-
-        {/* Featured Project - Medeo */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="mb-20"
-        >
-          <Card className="border-gradient-to-r border-cyan-500/30 bg-background/50 backdrop-blur-sm overflow-hidden group hover:border-cyan-500/50 transition-all duration-500">
-            <CardContent className="p-0">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
-                {/* Project Image/Preview - Modern Clean Design */}
-                <div className="relative bg-gradient-to-br from-slate-900/50 to-slate-800/30 p-8 sm:p-12 flex items-center justify-center min-h-[300px] sm:min-h-[400px]">
-                  {/* Animated gradient orbs */}
-                  <div className="absolute top-0 right-0 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl animate-pulse"></div>
-                  <div className="absolute bottom-0 left-0 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
-
-                  {/* Image container */}
-                  <div className="relative z-10 w-full max-w-md">
-                    <div className="relative group">
-                      {/* Glow effect on hover */}
-                      <div className="absolute -inset-4 bg-gradient-to-r from-cyan-500/20 to-purple-500/20 rounded-2xl blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-
-                      {/* Main image */}
-                      <div className="relative bg-gradient-to-br from-slate-800/80 to-slate-900/80 rounded-2xl p-4 border border-cyan-500/20 backdrop-blur-sm shadow-2xl">
-                        <LazyImage
-                          src="/app.avif"
-                          alt="Medeo App Screenshot"
-                          width={1000}
-                          height={1000}
-                          className="w-full h-auto object-contain rounded-xl"
-                          priority
-                          unoptimized
-                        />
-                      </div>
-
-                      {/* Floating badge */}
-                      <div className="absolute -top-2 -right-2 bg-gradient-to-r from-cyan-500 to-purple-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg animate-bounce" style={{ animationDuration: '3s' }}>
-                        Featured
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Project Details */}
-                <div className="p-4 sm:p-8">
-                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-4 gap-3">
-                    <div>
-                      <h3 className="text-xl sm:text-2xl font-bold mb-2 bg-gradient-to-r from-cyan-400 to-purple-600 bg-clip-text text-transparent">
-                        Medeo App
-                      </h3>
-                      <p className="text-lg text-cyan-300 mb-2">AI Video Generation & Editing Tool</p>
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Star className="w-4 h-4 text-yellow-400" />
-                        <span>Featured Project</span>
-                      </div>
-                    </div>
-                    <a 
-                      href="https://www.medeo.app/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-2 rounded-full bg-cyan-500/10 hover:bg-cyan-500/20 transition-colors group"
-                    >
-                      <ExternalLink className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform" />
-                    </a>
-                  </div>
-
-                  <p className="text-muted-foreground mb-4 leading-relaxed">
-                    An innovative AI-powered video generation and editing platform that leverages cutting-edge artificial intelligence
-                    to create, enhance, and edit videos. Features intelligent scene generation, automated editing workflows,
-                    and advanced AI-driven video enhancement capabilities for content creators and professionals.
-                  </p>
-
-                  <div className="bg-cyan-500/5 border border-cyan-500/20 rounded-lg p-4 mb-6">
-                    <h4 className="text-sm font-semibold text-cyan-300 mb-2 flex items-center gap-2">
-                      <Code className="w-4 h-4" />
-                      My Role & Contributions
-                    </h4>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
-                      As a Software Engineer at Medeo, I focused on <span className="text-cyan-400 font-medium">Infrastructure Backend Development</span>,
-                      designing and implementing scalable backend systems. I worked extensively on <span className="text-cyan-400 font-medium">AI Workflow
-                      Orchestration</span>, building robust pipelines for video processing and generation. Additionally, I contributed to
-                      <span className="text-cyan-400 font-medium"> AI Agent Development</span>, creating intelligent agents that automate
-                      complex video editing tasks and enhance user experience.
-                    </p>
-                  </div>
-
-                  <div className="mb-6">
-                    <h4 className="text-sm font-semibold text-cyan-300 mb-3">Key Features</h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Heart className="w-3 h-3 text-red-400" />
-                        AI Video Generation
-                      </div>
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Code className="w-3 h-3 text-cyan-400" />
-                        Smart Editing Tools
-                      </div>
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Smartphone className="w-3 h-3 text-purple-400" />
-                        Scene Generation
-                      </div>
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Star className="w-3 h-3 text-yellow-400" />
-                        AI Enhancement
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mb-6">
-                    <h4 className="text-sm font-semibold text-cyan-300 mb-3">Technologies</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {["AI/ML", "Computer Vision", "Video Processing", "React", "Python", "Machine Learning"].map((tech) => (
-                        <span
-                          key={tech}
-                          className="text-xs bg-purple-500/10 text-purple-300 px-3 py-1 rounded-full border border-purple-500/20"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <a 
-                    href="https://www.medeo.app/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-cyan-400 hover:text-cyan-300 font-medium transition-colors"
-                  >
-                    Visit Medeo App
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        {/* GitHub Projects Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          viewport={{ once: true }}
-          className="text-center mb-12"
-        >
-          <h3 className="text-2xl font-bold mb-4 bg-gradient-to-r from-cyan-400 to-purple-600 bg-clip-text text-transparent">
-            Open Source Projects
-          </h3>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            Explore my contributions to the open source community and personal projects on GitHub.
-          </p>
-        </motion.div>
-
-        {/* Loading State */}
-        {loading && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="flex items-center justify-center py-20"
-          >
-            <div className="flex items-center gap-3">
-              <Loader2 className="w-6 h-6 animate-spin text-cyan-400" />
-              <span className="text-muted-foreground">Loading projects from GitHub...</span>
-            </div>
-          </motion.div>
-        )}
-
-        {/* Error State */}
-        {error && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-center py-20"
-          >
-            <div className="text-red-400 mb-4">
-              <Github className="w-12 h-12 mx-auto mb-2" />
-              <p>Failed to load projects</p>
-              <p className="text-sm text-muted-foreground">{error}</p>
-            </div>
-          </motion.div>
-        )}
-
-        {/* Projects Grid */}
-        {!loading && !error && repos.length > 0 && (
-          <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-              {repos.slice(0, 6).map((repo, index) => (
-                <ProjectCard
-                  key={repo.id}
-                  {...repo}
-                  index={index}
-                />
-              ))}
-            </div>
-
-            {/* View More Button */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              viewport={{ once: true }}
-              className="text-center"
-            >
-              <NeonButton href="https://github.com/wenhaogege66" variant="secondary">
-                <Github className="w-5 h-5" />
-                View All Projects on GitHub
-              </NeonButton>
-            </motion.div>
-          </>
-        )}
-
-        {/* Empty State */}
-        {!loading && !error && repos.length === 0 && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-center py-20"
-          >
-            <Github className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-            <p className="text-muted-foreground">No projects found</p>
-          </motion.div>
-        )}
+    <section id="projects" className="chapter" data-chapter="spider">
+      <ChapterHead index={1} />
+      <div className="wrap chapter-body">
+        <MedeoSection home />
+        <ProjectGrid preview />
       </div>
     </section>
   );
