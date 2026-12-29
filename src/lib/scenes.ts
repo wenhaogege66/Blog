@@ -1,4 +1,4 @@
-// The art is a static image. The official trailers are external links only.
+// Static fallbacks and attribution links. All in-page films are served locally.
 export const scenes = [
   {
     key: "edge", id: "lucy", label: "赛博朋克：边缘行者", origin: "https://press.cdprojektred.com/en/233/472",

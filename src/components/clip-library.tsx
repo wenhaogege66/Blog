@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Clapperboard, FolderOpen, RotateCcw, X } from "lucide-react";
-import { originals, type Clip } from "@/lib/clip-player";
+import { originals, studies, type Clip } from "@/lib/clip-player";
 import { scenes } from "@/lib/scenes";
 
 const Collection = createContext<{clips:Clip[]; open:(index:number)=>void}>({
@@ -85,7 +85,9 @@ function TrimPreview({clip,duration}:{clip:Clip;duration:number}) {
 }
 
 export function ClipLibrary({children}:{children:ReactNode}) {
-  const [clips,setClips]=useState(originals);
+  const [defaults,setDefaults]=useState(originals);
+  const [overrides,setOverrides]=useState<(Clip|undefined)[]>([]);
+  const clips=useMemo(()=>defaults.map((clip,i)=>overrides[i]??clip),[defaults,overrides]);
   const [active,setActive]=useState(0);
   const [error,setError]=useState("");
   const [loading,setLoading]=useState(false);
@@ -95,6 +97,8 @@ export function ClipLibrary({children}:{children:ReactNode}) {
   const picker=useRef<HTMLInputElement>(null);
   const clip=clips[active];
   useEffect(()=>{
+    const view=new URLSearchParams(location.search).get("view");
+    if(view==="art"||view==="film") setDefaults(studies);
     const files=urls.current;
     return ()=>{files.forEach(url=>URL.revokeObjectURL(url));files.clear();};
   },[]);
@@ -109,9 +113,9 @@ export function ClipLibrary({children}:{children:ReactNode}) {
     dialog.current?.showModal();
     if(dialog.current) dialog.current.scrollTop=0;
   }
-  function update(next:Clip) {
-    if(clip.url!==next.url && urls.current.delete(clip.url)) URL.revokeObjectURL(clip.url);
-    setClips(list=>list.map((prev,i)=>i===active?next:prev));
+  function update(next?:Clip) {
+    if(clip.url!==next?.url && urls.current.delete(clip.url)) URL.revokeObjectURL(clip.url);
+    setOverrides(list=>defaults.map((_,i)=>i===active?next:list[i]));
     setError("");
   }
   async function replace(file?:File) {
@@ -139,7 +143,7 @@ export function ClipLibrary({children}:{children:ReactNode}) {
             <h2 id="clip-library-title">更换背景视频</h2>
             <button type="button" aria-label="关闭换片窗口" onClick={()=>dialog.current?.close()}><X size={21}/></button>
           </header>
-          <p>选用本地视频后，这一幕会隐藏剧照。文件只在本页读取，不上传。刷新后恢复。</p>
+          <p>本地视频会临时替换这一幕。文件只在本页读取，不上传。刷新后恢复默认片段。</p>
           <div className="clip-tabs" role="group" aria-label="选择场景">
             {scenes.map((scene,i)=>(
               <button key={scene.key} type="button" aria-pressed={active===i} disabled={loading}
@@ -149,15 +153,15 @@ export function ClipLibrary({children}:{children:ReactNode}) {
             ))}
           </div>
           <strong>{scenes[active].label}</strong>
-          <span className="clip-current">{clip.duration?"本地片段 · ":"原创样片 · "}{clip.name}</span>
+          <span className="clip-current">{clip.duration?"本地片段 · ":defaults===studies?"原创样片 · ":"PV 选段 · "}{clip.name}</span>
           <div className="clip-actions">
             <input ref={picker} type="file" accept="video/*" hidden aria-label="选择本地视频文件"
               onChange={e=>{void replace(e.target.files?.[0]);e.target.value=""}} />
             <button className="file-action" type="button" disabled={loading} onClick={()=>picker.current?.click()}>
               <FolderOpen size={18}/>{loading?"正在读取…":"选择本地视频"}
             </button>
-            {clip.duration && <button type="button" disabled={loading} onClick={()=>update(originals[active])}>
-              <RotateCcw size={15}/>恢复样片
+            {clip.duration && <button type="button" disabled={loading} onClick={()=>update()}>
+              <RotateCcw size={15}/>恢复默认
             </button>}
           </div>
           {editing && clip.duration && <form key={clip.url} onChange={()=>setError("")} onSubmit={e=>{

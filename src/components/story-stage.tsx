@@ -60,7 +60,7 @@ export default function StoryStage() {
       pending=0;
       const stop=paused.current;
       if (allowCinema && !stop && !root.dataset.cinema) {
-        root.dataset.cinema=view==="film"?"film":"art";
+        root.dataset.cinema=view==="film"||view==="art"?view:"pv";
         needsMeasurement=true;
       }
       const cinema=!!root.dataset.cinema;
@@ -86,7 +86,7 @@ export default function StoryStage() {
       // Avoid fetching a whole previous movie behind a subpixel strip.
       const seamY=markers.find(m=>Math.abs(m.top-y)<1.01)?.top??y;
       const {base,active,reveal}=locateChapter(markers,seamY,height);
-      const focus=sampleShot(shots[active],y,height);
+      const focus=sampleShot(shots[active],y,height,selected.current[active]);
       const entering=reveal>0;
       const seam=entering && !stop ? seamFor(scenes[base+1].key,reveal,width/height) : null;
       if(lastActive!==active) {
@@ -100,7 +100,7 @@ export default function StoryStage() {
         const shown=i===base||incoming;
         const layer=shown?"shown":i===base+1?"soon":"off";
         if (plate.dataset.layer!==layer) plate.dataset.layer=layer;
-        const frame=i===active?focus:sampleShot(shots[i],y,height);
+        const frame=i===active?focus:sampleShot(shots[i],y,height,selected.current[i]);
         const warm=i===base+1 && markers[i].top-y<height*1.42;
         const exposed=incoming || (shown && reveal<.99);
         players[i].seek(selected.current[i],frame.progress,exposed,warm,stop||!cinema);

@@ -26,7 +26,7 @@ const restoreTheme = "try{if(localStorage.getItem('theme')==='light')document.do
 // Reserve the pinned intervals before the browser resolves a deep link.
 const reserveShots = `if(location.pathname==='/' && !document.documentElement.dataset.still && !matchMedia('(prefers-reduced-motion: reduce)').matches){
   const view=new URLSearchParams(location.search).get('view');
-  if(view!=='still')document.documentElement.dataset.reel=view==='film'?'film':'art';
+  if(view!=='still')document.documentElement.dataset.reel=(view==='film'||view==='art')?view:'pv';
 }`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

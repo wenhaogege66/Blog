@@ -1,15 +1,19 @@
-import { clipTime } from "./scroll-film";
+import { clipTime, trackFocus } from "./scroll-film";
+import highlights from "./highlights.json";
 
 export type Clip = {
   url:string;
   name:string;
   frames?:number;
+  tail?:number;
+  cues?:{frame:number;shot:string;track?:number[][]}[];
   start?:number;
   end?:number;
   duration?:number;
 };
 
-export const originals:Clip[] = ["霓虹夜航","倒悬都会","暮色城垣","月下灯桥"].map((name,i)=>({
+export const originals:Clip[] = highlights;
+export const studies:Clip[] = ["霓虹夜航","倒悬都会","暮色城垣","月下灯桥"].map((name,i)=>({
   name, frames:120, url:"/motion/"+["edge","spider","titan","blade"][i]+".mp4",
 }));
 
@@ -19,7 +23,7 @@ export const originals:Clip[] = ["霓虹夜航","倒悬都会","暮色城垣","�
 export function createClipPlayer(plate:HTMLElement,video:HTMLVideoElement) {
   let clip:Clip|undefined;
   let progress=0, visible=false, enabled=false, failed=false, disposed=false;
-  let requested=-1;
+  let requested=-1, framed=-1;
   const reject=()=>{
     if (!clip || disposed) return;
     failed=true;
@@ -33,6 +37,20 @@ export function createClipPlayer(plate:HTMLElement,video:HTMLVideoElement) {
     const duration=Math.min(clip.end??video.duration,video.duration)-start;
     const time=start+clipTime(progress,duration,clip.frames);
     if(video.seeking) return;
+    // Crop the frame that was actually decoded, even if a newer scroll
+    // position is waiting. A slow seek mustn't reframe the preceding shot.
+    if(video.readyState>=2 && clip.frames && clip.cues) {
+      const frame=Math.floor(video.currentTime*clip.frames/duration);
+      if(frame!==framed) {
+        framed=frame;
+        const cue=clip.cues.findLast(c=>c.frame<=frame);
+        if(cue && plate.dataset.shot!==cue.shot) {
+          plate.dataset.shot=cue.shot;
+          plate.style.removeProperty("--track");
+        }
+        if(cue?.track) plate.style.setProperty("--track",trackFocus(cue.track,frame-cue.frame).toFixed(2)+"%");
+      }
+    }
     if(Math.abs(requested-time)>.0005) {
       requested=time;
       if (Math.abs(video.currentTime-time)>.0005) {
@@ -54,6 +72,7 @@ export function createClipPlayer(plate:HTMLElement,video:HTMLVideoElement) {
     clip=undefined;
     failed=false;
     requested=-1;
+    framed=-1;
     video.pause();
     if (video.hasAttribute("src")) {
       video.removeAttribute("src");
@@ -61,6 +80,8 @@ export function createClipPlayer(plate:HTMLElement,video:HTMLVideoElement) {
     }
     delete plate.dataset.movie;
     delete plate.dataset.local;
+    delete plate.dataset.shot;
+    plate.style.removeProperty("--track");
   };
   return {
     seek(next:Clip,at:number,shown:boolean,warm:boolean,frozen:boolean) {
@@ -73,6 +94,7 @@ export function createClipPlayer(plate:HTMLElement,video:HTMLVideoElement) {
       if(!clip) {
         requested=-1;
         clip=next;
+        if(next.cues?.length) plate.dataset.shot=next.cues[0].shot;
         if (next.duration) plate.dataset.local="true";
         plate.dataset.movie="loading";
         video.muted=true;

@@ -2,7 +2,9 @@
 import { createRequire } from "node:module";
 import { strict as assert } from "node:assert";
 import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
 
+const catalog=JSON.parse(readFileSync(new URL("../../src/lib/highlights.json",import.meta.url),"utf8"));
 const engine=process.env.ENGINE||"chromium";
 const pw=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||"playwright");
 const base=process.env.SITE||"http://127.0.0.1:3198";
@@ -17,8 +19,8 @@ page.on("request",req=>{
 });
 try{
   await page.goto(base+"/",{waitUntil:"networkidle"});
-  await page.waitForSelector(".story[data-ready][data-cinema]");
-  assert.deepEqual([...loaded],["/motion/edge.mp4"]);
+  await page.waitForSelector('.story[data-ready][data-cinema="pv"]');
+  assert.deepEqual([...loaded],[catalog[0].url]);
   const layers=await page.locator(".flux").evaluate(c=>({...c.dataset}));
   assert(layers.depth||layers.prism,"3D or canvas fallback expected");
   const videos=await page.locator("video.shot-film").count();
@@ -28,7 +30,7 @@ try{
   assert(links.every(([,target,rel])=>target==="_blank"&&rel.includes("noopener")&&rel.includes("noreferrer")));
   assert.equal(await page.locator("iframe").count(),0);
   console.log(engine,viewport,layers);
-  const samples=await page.evaluate(async()=>{
+  const samples=await page.evaluate(async clips=>{
     const results=[];
     const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve));
     const surface=document.createElement("canvas");
@@ -41,8 +43,8 @@ try{
     for(const [i,el] of Array.from(document.querySelectorAll("[data-chapter]")).entries()) {
       const video=document.querySelectorAll(".shot-film")[i];
       const plate=video.closest(".plate");
-      const still=plate.querySelector(".hero-still");
-      const poster=()=>JSON.stringify(still.getBoundingClientRect());
+      const {frames,tail,key,url,cues}=clips[i];
+      if(key!==el.dataset.chapter) throw Error("wrong film order");
       const run=el.matches(".shot-run")?el:el.querySelector(".shot-run");
       const top=run.getBoundingClientRect().top+scrollY;
       const hold=run.getBoundingClientRect().height-run.firstElementChild.getBoundingClientRect().height;
@@ -51,28 +53,32 @@ try{
         scrollTo({top:top+value*hold,behavior:"instant"});
         await tick();await tick();
         const actual=(scrollY-top)/hold,from=i?.18:0;
-        const target=(Math.round((from+(.82-from)*actual)*119)+.25)/30;
+        const index=Math.round(from*(frames-1)+(frames-1-tail-from*(frames-1))*actual);
+        const target=(index+.25)/24;
         while(video.seeking||video.readyState<2||plate.dataset.movie!=="ready"||Math.abs(video.currentTime-target)>.012) {
           if(performance.now()-start>4000) throw Error([i,plate.dataset.movie,video.readyState,video.error?.message,video.currentTime,target,el.style.getPropertyValue("--clip")].join(" "));
           await tick();
         }
         await tick();
         if(!video.paused||!video.muted||getComputedStyle(video).opacity!=="1") throw Error("playing or invisible");
+        if(plate.dataset.shot!==cues.findLast(c=>c.frame<=index).shot) throw Error("wrong framing");
         if(Math.abs(run.firstElementChild.getBoundingClientRect().top)>1.01) throw Error("unpinned heading");
-        return [video.currentTime,pixels(video)];
+        return [video.currentTime,pixels(video),getComputedStyle(video).objectPosition];
       };
       const a=await seek(.12);
-      await still.decode();
-      const placement=poster();
-      if(still.getBoundingClientRect().width<innerWidth*.4 || !still.naturalWidth) throw Error("missing key art");
+      if(plate.querySelector(".keyframe").getBoundingClientRect().width) throw Error("artwork obscures "+key);
+      if(!video.currentSrc.endsWith(url)||video.videoWidth!==1920||Math.abs(video.duration-frames/24)>.002)
+        throw Error("incorrect film "+key);
+      const bounds=video.getBoundingClientRect();
+      const minHeight=plate.dataset.shot==="lucy"?Math.min(innerWidth*.72,innerHeight*.5):innerHeight*.5;
+      if(bounds.height<minHeight||bounds.width<innerWidth*.6) throw Error("film too small "+key);
       const b=await seek(.49), c=await seek(.88);
-      if(poster()!==placement || getComputedStyle(still).animationName!=="none") throw Error("key art moved");
       for(const control of el.querySelectorAll(".scene-actions :is(button,a)")){
         const {left,top,width,height}=control.getBoundingClientRect();
         if(!width||!height||!control.contains(document.elementFromPoint(left+width/2,top+height/2))) throw Error("unreachable scene action "+i);
       }
       await new Promise(resolve=>setTimeout(resolve,310));
-      const fixed=[video.currentTime,pixels(video)];
+      const fixed=[video.currentTime,pixels(video),getComputedStyle(video).objectPosition];
       const back=await seek(.49), first=await seek(.12);
       for(const value of [.25,.88,.75,.23,.52,.04,.33,.96,.12,.22,.82]) {
         scrollTo({top:top+value*hold,behavior:"instant"});
@@ -82,7 +88,7 @@ try{
       results.push({scene:el.dataset.chapter,a,b,c,fixed,back,first,rapid});
     }
     return results;
-  });
+  },catalog);
   for(const {scene,a,b,c,fixed,back,first,rapid} of samples) {
     assert(a[0]<b[0] && b[0]<c[0]);
     assert.equal(new Set([a[1],b[1],c[1]]).size,3);
@@ -127,13 +133,13 @@ try{
   assert(!await page.locator(".keyframe").last().isVisible());
   assert(!await page.locator(".official-trailer").last().isVisible());
   await page.locator(".clip-cue").last().click();
-  await modal.getByRole("button",{name:"恢复样片"}).click();
+  await modal.getByRole("button",{name:"恢复默认"}).click();
   await modal.locator(".clip-done").click();
   await page.waitForFunction(time=>{
     const v=document.querySelectorAll(".shot-film")[3];
-    return v.src.endsWith("/motion/blade.mp4") && !v.seeking && Math.abs(v.currentTime-time)<.012;
+    return v.src.endsWith("/motion/pv/blade.mp4") && !v.seeking && Math.abs(v.currentTime-time)<.012;
   },lastTime);
-  assert(await page.locator(".keyframe").last().isVisible());
+  assert(!await page.locator(".keyframe").last().isVisible());
   assert(await page.locator(".official-trailer").last().isVisible());
   assert.deepEqual(external,[]);
   console.log("local selection, visual trim, restore and no uploads ok");
@@ -143,11 +149,17 @@ try{
       await new Promise(done=>requestAnimationFrame(done));
     }
   });
-  await page.waitForFunction(()=>{
+  await page.waitForFunction(frames=>{
     const v=document.querySelectorAll(".shot-film")[1];
-    return document.querySelector(".story").dataset.scene==="spider" && !v.seeking && Math.abs(v.currentTime-.70833)<.02;
-  });
+    const time=(Math.round(.18*(frames-1))+.25)/24;
+    return document.querySelector(".story").dataset.scene==="spider" && !v.seeking && Math.abs(v.currentTime-time)<.012;
+  },catalog[1].frames);
   console.log("rapid chapter jumps ok");
+  loaded.clear();
+  await page.goto(base+"/?view=art",{waitUntil:"networkidle"});
+  await page.waitForSelector('.story[data-cinema="art"] .plate[data-movie="ready"]');
+  assert.deepEqual([...loaded],["/motion/edge.mp4"]);
+  assert(await page.locator(".keyframe").first().isVisible());
   await page.goto(base+"/?view=film",{waitUntil:"networkidle"});
   await page.waitForSelector('.story[data-cinema="film"] .plate[data-movie="ready"]');
   assert(!await page.locator(".keyframe").first().isVisible());

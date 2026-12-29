@@ -21,7 +21,7 @@ html[data-reel] { scroll-behavior:auto!important; }
 [data-world=titan] { --cover:url(/motion/titan.webp); }
 [data-world=blade] { --cover:url(/motion/blade.webp); }
 :is([data-reel] .story,.story[data-cinema]) .plate:not([data-movie=error]) .environment,
-:is([data-reel=film] .story,.story[data-cinema=film]) .plate:not([data-movie=error]) .keyframe,
+:is([data-reel=film] .story,.story[data-cinema=film],[data-reel=pv] .story,.story[data-cinema=pv]) .plate:not([data-movie=error]) .keyframe,
 .plate[data-local]:not([data-movie=error]) .keyframe {
   display:none;
 }
@@ -37,7 +37,7 @@ html[data-reel] { scroll-behavior:auto!important; }
 .scene-actions .official-trailer { min-height:42px; gap:4px; }
 .official-trailer .film-title { margin-right:10px; font-weight:650; }
 .official-trailer svg { color:var(--flame); }
-.story[data-cinema=art] .clip-name, .story[data-cinema=film] .official-trailer { display:none; }
+.story:is([data-cinema=art],[data-cinema=pv]) .clip-name, .story[data-cinema=film] .official-trailer { display:none; }
 .scene-actions:has([data-personal=true]) .official-trailer { display:none; }
 .story[data-cinema] .clip-name[data-personal=true] { display:inline; }
 .story[data-cinema] .clip-cue {
@@ -65,6 +65,79 @@ html[data-reel] { scroll-behavior:auto!important; }
 @media(max-height:500px) {
   .story[data-cinema] .clip-cue, .scene-actions .official-trailer { min-height:34px; font-size:12px; }
   .official-trailer .film-title { display:none; }
+}
+
+/* One frame of the actual film sits under the decoder while it loads.
+   Leave room on the left for type on desktop and below for type on phones. */
+:is([data-reel=pv] .story,.story[data-cinema=pv]) {
+  & [data-world=edge] { --cover:url(/motion/pv/edge.webp); --offset:14%; }
+  & [data-world=spider] { --cover:url(/motion/pv/spider.webp); }
+  & [data-world=titan] { --cover:url(/motion/pv/titan.webp); }
+  & [data-world=blade] { --cover:url(/motion/pv/blade.webp); }
+  & .plate[data-movie=ready] .film-cover { visibility:hidden; }
+  & .plate:not([data-local],[data-movie=error]) {
+    --film-focus:var(--aim,50%) 50%;
+    & .hero-art {
+      transform:none; will-change:auto;
+      background:radial-gradient(ellipse at 43% 68%,color-mix(in srgb,var(--after) 34%,transparent),transparent 65%),
+        radial-gradient(ellipse at 24% 28%,color-mix(in srgb,var(--beam) 22%,transparent),transparent 52%);
+    }
+    & :is(.shot-film,.film-cover) {
+      left:var(--offset,18%);
+      mask-image:linear-gradient(90deg,transparent,#000 28%);
+    }
+    /* Poster and first decoded frame share this crop. */
+    &[data-world=edge]:is(:not([data-shot]),[data-shot=lucy]) :is(.shot-film,.film-cover) {
+      left:40%; width:68%; height:min(96%,39vw); top:clamp(2%,41% - 19.5vw,20%);
+      mask-image:linear-gradient(90deg,transparent,#000 24%),linear-gradient(to bottom,transparent,#000 22% 72%,transparent);
+      mask-composite:intersect;
+    }
+    &[data-shot=david] { --offset:0%; --aim:82%; }
+    &[data-shot=rush] { --offset:7%; --aim:59%; }
+    &[data-shot=jump] { --offset:25%; --aim:32%; }
+    &[data-shot=optic] { --offset:24%; --aim:40%; }
+    &[data-shot=optic] .shot-film {
+      top:11%;
+      mask-image:linear-gradient(90deg,transparent,#000 28%),linear-gradient(transparent,#000 14%);
+      mask-composite:intersect;
+    }
+    &[data-shot=moon] { --offset:20%; }
+    &[data-shot=flight] { --offset:10%; --aim:60%; }
+    &[data-shot=run] {
+      --offset:clamp(15%,calc(44% - var(--track,32%) * .66),37%);
+      --aim:var(--track,32%);
+    }
+  }
+}
+@media(max-width:760px) and (max-aspect-ratio:6/5), (max-aspect-ratio:9/10) {
+  :is([data-reel=pv] .story,.story[data-cinema=pv]) .plate:not([data-local],[data-movie=error]) {
+    --film-focus:var(--track,var(--aim,50%)) 50%;
+    & :is(.shot-film,.film-cover) {
+      left:0; height:68%;
+      mask-image:linear-gradient(to top,transparent,#000 30%);
+    }
+    &[data-world=edge]:is(:not([data-shot]),[data-shot=lucy]) :is(.shot-film,.film-cover) {
+      left:0; width:100%; height:min(62%,73vw); top:clamp(0%,27% - 36.5vw,12%);
+      mask-image:linear-gradient(180deg,transparent,#000 20% 70%,transparent);
+    }
+    &[data-shot=optic] .shot-film {
+      height:54%; top:13%;
+      mask-image:linear-gradient(180deg,transparent,#000 15% 63%,transparent);
+    }
+    &:is([data-shot=swing],[data-shot=mikasa],[data-shot=draw]) .shot-film {
+      height:57%; top:6%;
+      mask-image:linear-gradient(180deg,transparent,#000 13% 70%,transparent);
+    }
+    &[data-shot=david] { --aim:94%; }
+    &[data-shot=jump] { --aim:24%; }
+    &[data-shot=mask] { --aim:46%; }
+    &[data-shot=flight] { --aim:66%; }
+    &[data-shot=titan] { --aim:39%; }
+  }
+  [data-theme=dark] .story[data-cinema=pv] [data-shot=moon] .hero-light {
+    background:linear-gradient(0deg,var(--bg),transparent 56%),
+      linear-gradient(180deg,#04071ada,rgba(4,7,26,.55) 28%,transparent 42%);
+  }
 }
 
 /* Existing key art stays still above the independent environment footage.
