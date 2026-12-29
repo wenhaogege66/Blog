@@ -59,9 +59,11 @@ export function seamFor(key: Scene["key"], fraction: number, aspect: number) {
   const strength = Math.sin(Math.PI*fraction) * Math.min(1, .37+aspect*.58);
   const coordinates = profile.map(([x,bend]):Point => [x, center + bend*strength]);
   const css = coordinates.map(([x,y]) => (x/10).toFixed(2)+"% "+(y/10).toFixed(2)+"%");
+  const edge="polygon("+css.join(",");
   return {
     line:line(coordinates),
-    clip:"polygon("+css.join(",")+",100% 100%,0% 100%)",
+    clip:edge+",100% 100%,0% 100%)",
+    above:edge+",100% 0%,0% 0%)",
     trim:ink[key],
     transform:"translate(0 "+center.toFixed(1)+") scale(1 "+strength.toFixed(4)+")",
   };

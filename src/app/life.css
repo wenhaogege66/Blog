@@ -1,3 +1,7 @@
+.album-note {
+  max-width:42em; margin:0 0 clamp(24px,3vw,48px); text-wrap:pretty;
+  font-size:clamp(15px,1.2vw,19px); line-height:1.85; color:var(--ink);
+}
 .still-strip {
   display:grid; grid-template-columns:1fr 1.25fr 1fr 1.25fr;
   gap:clamp(14px,1.65vw,30px); padding-block:16px 30px;
@@ -141,3 +145,8 @@
   .viewer figcaption strong {font-size:14px;}
   .viewer figcaption span {font-size:12px;}
 }
+
+/* Use a cover's own bounds in both shelf slots and the native lightbox. */
+.sheet-window { position:absolute; inset:0; overflow:hidden; container-type:size; }
+.sheet-window > span { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); overflow:hidden; }
+.sheet-window img { position:absolute; max-width:none; max-height:none; }

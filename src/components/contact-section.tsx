@@ -29,7 +29,7 @@ export default function ContactSection() {
             ))}
             <li><a href="https://www.medeo.app/" target="_blank" rel="noopener noreferrer">Medeo <ArrowUpRight size={13} aria-hidden /><span>ONE2X · 产品官网</span></a></li>
           </ul>
-          <p>剧照、插画与书封的版权归各自权利人所有。</p>
+          <p>书单、专辑、游戏与家乡美食选自我的个人收藏。剧照、插画和封面版权归各自权利人所有。</p>
         </details>
         <div className="credit"><span>© {new Date().getFullYear()} Wenhao</span><span>杭州 · HANGZHOU</span></div>
       </div>

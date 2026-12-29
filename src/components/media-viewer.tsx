@@ -7,10 +7,31 @@ import { useRef, useState, type TouchEvent } from "react";
 export type Frame = {
   src: string;
   thumb?: string;
+  // A window on a contact sheet, in source pixels. Keep one cached sheet
+  // for the thumbnails, the selected cover and the full-screen view.
+  region?: readonly [width:number,height:number,x:number,y:number,w:number,h:number];
   alt: string;
   title: string;
   caption: string;
 };
+
+export function Artwork({item, fit="cover", eager=false, className}: {
+  item:Frame; fit?:"contain"|"cover"; eager?:boolean; className?:string;
+}) {
+  const common = {src:item.src, alt:item.alt, unoptimized:true, className, loading:eager?"eager" as const:"lazy" as const};
+  if (!item.region) return <Image {...common} alt={item.alt} fill />;
+  const [width,height,x,y,w,h]=item.region;
+  return (
+    <span className="sheet-window">
+      <span style={{aspectRatio:w+"/"+h, width:(fit==="cover"?"max":"min")+"(100%, "+(100*w/h)+"cqh)"}}>
+        <Image {...common} alt={item.alt} width={width} height={height} style={{
+          width:(100*width/w)+"%", height:(100*height/h)+"%",
+          left:(-100*x/w)+"%", top:(-100*y/h)+"%",
+        }} />
+      </span>
+    </span>
+  );
+}
 
 export function useViewer(length: number, index: number, setIndex: (n:number) => void) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -66,7 +87,7 @@ export function MediaViewer({viewer,item,label}:{viewer:ReturnType<typeof useVie
         <div className="viewer-image" style={item.thumb ? {backgroundImage:"url("+item.thumb+")"} : undefined}>
           {/* Start the full-size request on open without waiting for a lazy
               observer to notice the previously hidden native dialog. */}
-          {opened && <Image key={item.src} loading="eager" fill unoptimized src={item.src} alt={item.alt} />}
+          {opened && <Artwork item={item} fit="contain" eager />}
         </div>
         <figcaption aria-live="polite" aria-atomic="true">
           <strong>{item.title}</strong>

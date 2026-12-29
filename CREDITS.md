@@ -2,7 +2,7 @@
 
 下表对应 `public/visuals/` 中的 17 张图。书封来自图书商品页，影视和游戏画面来自发行方、制作方或作品官网。仅做网页交付所需的尺寸与格式转换，分辨率为站内文件尺寸。四幕加载时用作占位图的四张缩略图与对应大图同源。
 
-图片、剧照、角色及标识归各自权利人所有。这里记录素材出处，本地预览所用的图片没有逐项取得单独的对外转载授权。公开发布前请按素材来源核实使用条件。
+图片、剧照、角色及标识归各自权利人所有。这里记录网站使用的素材及出处，未逐项取得单独的转载授权。
 
 | 站内文件 | 作品 | 来源 | 网页尺寸 |
 | --- | --- | --- | --- |
@@ -24,8 +24,15 @@
 | [`namiya.webp`](public/visuals/namiya.webp) | 解忧杂货店 | [东野圭吾 · 南海出版公司](https://chihishoten.com/products/%E8%A7%A3%E5%BF%A7%E6%9D%82%E8%B4%A7%E5%BA%97-%E4%B8%9C%E9%87%8E%E5%9C%AD%E5%90%BE) | [740 × 740](https://chihishoten.com/cdn/shop/products/2426B27C-9A3F-40D1-8E0D-C36CE8C61973_1200x1200.jpg?v=1630129757) |
 | [`sunflower.webp`](public/visuals/sunflower.webp) | 青铜葵花 | [曹文轩 · 中国少年儿童出版社](https://www.chinasprout.com/shop/BYC055) | [364 × 486](https://www.chinasprout.com/store/media/BYC055L01.jpg) |
 
+## 生活爱好
+
+`public/interests/` 中的 `listen.webp`、`read.webp`、`film.webp` 和 `play.webp` 取自文豪整理的专辑、书单、影视与游戏拼图。页面根据 `src/lib/interests.ts` 中的取景范围展示各张封面。唱片纹理与光泽由 CSS 绘制，本站没有嵌入或播放音乐。
+
+- `guizhou.webp` 和 `taste.webp` 为个人收藏的贵州烙锅与家乡美食照片。
+- `delta.webp` 为 [《三角洲行动》Steam 商店](https://store.steampowered.com/app/2507950/Delta_Force/)发布的游戏截图，来自 Team Jade。
+
 ## 其他图像
 
 - [Medeo](https://www.medeo.app/) 的五张官网截图存放在 `public/medeo/`，最后一张早期产品图沿用旧站的 `public/app.avif`。
 - 生活相册与关于我使用原个人网站上的照片，开源项目封面沿用本仓库的图片。
-- 首页字标、分镜描边和粒子场由站内代码绘制。页脚的书法字标沿用上一版的 `public/art/type.webp`。
+- 首页字标、分镜描边、晶体、隧道、刻度环、水流和粒子场由站内代码绘制。页脚的书法字标沿用上一版的 `public/art/type.webp`。

@@ -7,7 +7,7 @@ import { photos } from "@/lib/photos";
 import { MediaViewer, useViewer, two } from "./media-viewer";
 import SectionTitle from "./section-title";
 
-const previewIds = ["tower","competition","beach","hackathon"];
+const previewIds = ["tower","competition","beach","gym"];
 const categories = ["全部","旅行","校园","日常"];
 
 export function PhotoGallery({preview=false}:{preview?:boolean}) {
@@ -58,6 +58,7 @@ export function LifeSection() {
   return (
     <section id="life" className="wrap home-block">
       <SectionTitle title="生活记录" caption="LIFE IN FRAMES" href="/life" label="打开相册" />
+      <p className="album-note">玩《大航海 mini》和《大航海时代传说》的时候，我就想，有机会一定要去欧洲和美洲的港口城市逛逛。先翻几张上海、舟山的照片。还有我的队友和健身搭子。</p>
       <PhotoGallery preview />
     </section>
   );

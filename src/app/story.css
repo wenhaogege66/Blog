@@ -21,7 +21,7 @@
 .plate:first-child:not([data-layer]), .plate[data-layer=shown] { display:block; }
 .plate[data-layer=soon] { display:block; visibility:hidden; }
 [data-theme=light] .plate { background:#d4eaff; }
-.flux { opacity:var(--lights,1); }
+.flux { opacity:var(--lights,1); clip-path:var(--cut,none); }
 [data-world=edge], [data-chapter=edge] { --neon:#e4ff36; --beam:#33eeff; --after:#ad61ff; }
 [data-world=spider], [data-chapter=spider], .frontier[data-cut=spider] {
   --neon:#ff6686; --beam:#42edff; --after:#ef1358; --flame:var(--neon); --accent:var(--beam);
@@ -317,3 +317,7 @@ body:has(.life-page) .mast { --flame:#5affce; }
 #projects { --initial:url(/visuals/miles.webp); }
 #about { --initial:url(/visuals/eren.webp); }
 #hobbies { --initial:url(/visuals/siblings.webp); }
+
+/* The faceted meshes already composite their own highlights and shadows. */
+.story-stage .flux:is([data-depth],[data-prism]) { mix-blend-mode:normal; }
+.story:has(.flux[data-depth]) #about .chapter-words::before { opacity:.19; }

@@ -28,7 +28,8 @@ export default function StoryStage() {
     const frontier=screen.querySelector<SVGSVGElement>(".frontier")!;
     const stroke=screen.querySelector<SVGPolylineElement>("#cut-line")!;
     const trim=screen.querySelector<SVGPathElement>(".cut-trim")!;
-    const lights=attachLights(screen.querySelector("canvas")!,panels[0]);
+    const canvas=screen.querySelector("canvas")!;
+    const lights=attachLights(canvas,panels[0]);
     let height=0, width=0, pending=0, needsMeasurement=true;
     let markers:ChapterMarker[]=[];
     let lastActive=-1;
@@ -87,6 +88,8 @@ export default function StoryStage() {
       } else {
         frontier.style.visibility="hidden";
       }
+      // Keep the 3D highlights on the same side of the seam as their scene.
+      screen.style.setProperty("--cut",seam ? (active===base?seam.above:seam.clip) : "none");
       const dim=readingShade(markers[active],y,height);
       const strength=(1-dim)*(1-Math.pow(Math.sin(reveal*Math.PI),6));
       lights.seek(scenes[active],local,strength,stop);

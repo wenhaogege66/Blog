@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { locateChapter, readingShade, seamFor } from "../src/lib/chapters.ts";
+import { projection } from "../src/lib/projection.ts";
 
 const chapters = [
   { top: 0, content: Infinity },
@@ -84,4 +85,40 @@ test("revisiting the same pixel in reverse reproduces all three cuts", () => {
   }
   const forward=pixels.map(capture);
   assert.deepEqual([...pixels].reverse().map(capture),forward.reverse());
+});
+
+test("the incoming and outgoing meshes use opposite sides of the same cut", () => {
+  for (const key of ["spider","titan","blade"]) {
+    for (const t of [.01,.25,.49,.5,.67,.99]) {
+      const {clip,above} = seamFor(key,t,1.6);
+      assert.equal(clip.replace(",100% 100%,0% 100%)",",100% 0%,0% 0%)"),above);
+    }
+  }
+});
+
+test("the prism clears the wordmark in both phone and desktop layouts", () => {
+  for (const [width,height,phone] of [[320,568,true],[390,844,true],[768,1024,true],
+    [568,320,false],[844,390,false],[1024,768,false],[1440,900,false],[2560,1080,false]]) {
+    for (const x of [-1,1]) for (const y of [-1,1]) for (const time of [0,1.35,4.08,6]) {
+      const pose=projection({scene:"edge",x,y,time,position:0},width,height);
+      assert.equal(pose.narrow,phone);
+      const halfHeight=.8*pose.r;
+      if (phone) assert(pose.y+halfHeight<.59);
+      else assert(pose.y-halfHeight>.56);
+      assert(pose.x*width>halfHeight*height && (1-pose.x)*width>halfHeight*height);
+    }
+  }
+});
+
+test("scene composition can be scrubbed in either direction with no accumulated drift", () => {
+  for (const scene of ["edge","spider","titan","blade"]) {
+    const sample=position=>projection({scene,x:0,y:0,time:6+4.8*position,position},1280,800);
+    const path=scene==="edge"?[0,.08,.25,.41]:[-.47,-.25,0,.3,.6];
+    const forward=path.map(sample);
+    for(const [i,p] of forward.entries()) {
+      assert(p.r>0 && Number.isFinite(p.r));
+      if (i) assert(p.y<forward[i-1].y);
+    }
+    assert.deepEqual(path.reverse().map(sample),forward.reverse());
+  }
 });

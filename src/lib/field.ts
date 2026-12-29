@@ -1,6 +1,11 @@
+import { linkProgram } from "./gl-program";
+import { createSculptures } from "./sculptures";
+import { drawPrism } from "./prism-2d";
+import { projection } from "./projection";
+
 /** A travelling surface of light with a second, deeper layer of stars. */
 export type FieldFrame = {
-  time:number; x:number; y:number; scroll:number;
+  time:number; x:number; y:number; scroll:number; position:number;
   beam:string; after:string; scene:string; scale:number;
 };
 
@@ -116,36 +121,12 @@ void main() {
 type Painter = { draw(frame:FieldFrame):void; destroy():void };
 
 function webGLField(gl:WebGL2RenderingContext):Painter | null {
-  function compile(kind:number,src:string) {
-    const shader = gl.createShader(kind);
-    if (!shader) return null;
-    gl.shaderSource(shader,src);
-    gl.compileShader(shader);
-    if (gl.getShaderParameter(shader,gl.COMPILE_STATUS)) return shader;
-    gl.deleteShader(shader);
-    return null;
-  }
-  const vs=compile(gl.VERTEX_SHADER,vertex);
-  const fs=compile(gl.FRAGMENT_SHADER,fragment);
-  const program=gl.createProgram();
-  if (!vs || !fs || !program) {
-    if(vs) gl.deleteShader(vs);
-    if(fs) gl.deleteShader(fs);
-    if(program) gl.deleteProgram(program);
-    return null;
-  }
-  gl.attachShader(program,vs);
-  gl.attachShader(program,fs);
-  gl.linkProgram(program);
-  gl.deleteShader(vs);
-  gl.deleteShader(fs);
-  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) {
-    gl.deleteProgram(program);
-    return null;
-  }
-  gl.useProgram(program);
+  const program=linkProgram(gl,vertex,fragment);
+  if (!program) return null;
+  const sculptures=createSculptures(gl);
+  if (!sculptures) { gl.deleteProgram(program); return null; }
+  (gl.canvas as HTMLCanvasElement).dataset.depth="true";
   gl.enable(gl.BLEND);
-  gl.blendFunc(gl.ONE,gl.ONE);
   const loc=(name:string)=>gl.getUniformLocation(program,name);
   const [clock,travel,aspect,ratio,cols,rows,mouse,c1,c2] =
     ["time","progress","aspect","pixelRatio","columns","rows","pointer","tintA","tintB"].map(loc);
@@ -154,7 +135,7 @@ function webGLField(gl:WebGL2RenderingContext):Painter | null {
     const rgb=parseInt(hex.slice(1),16);
     gl.uniform3f(uniform,(rgb>>16)/255,((rgb>>8)&255)/255,(rgb&255)/255);
   };
-  let scene = "";
+  let scene = "", motif=0;
   const canvas=gl.canvas as HTMLCanvasElement;
   return {
     draw(f) {
@@ -164,7 +145,9 @@ function webGLField(gl:WebGL2RenderingContext):Painter | null {
       const columns=Math.min(430,Math.max(130,Math.floor(w/ratioValue/3.9)));
       const lines=w/h<.85?36:56;
       gl.viewport(0,0,w,h);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(program);
+      gl.blendFunc(gl.ONE,gl.ONE);
       gl.uniform1f(clock,f.time);
       gl.uniform1f(travel,f.scroll);
       gl.uniform1f(aspect,w/h);
@@ -174,22 +157,28 @@ function webGLField(gl:WebGL2RenderingContext):Painter | null {
       gl.uniform2f(mouse,f.x,f.y);
       if (f.scene!==scene) {
         scene=f.scene;
-        gl.uniform1i(style,["edge","spider","titan","blade"].indexOf(scene));
+        motif=["edge","spider","titan","blade"].indexOf(scene);
+        gl.uniform1i(style,motif);
         color(c1,f.beam);
         color(c2,f.after);
       }
       gl.drawArrays(gl.POINTS,0,columns*lines+columns*6);
+      sculptures.draw(f,motif);
     },
-    destroy() { gl.deleteProgram(program); },
+    destroy() { sculptures.destroy(); delete canvas.dataset.depth; gl.deleteProgram(program); },
   };
 }
 
 // Low-power path for browsers without WebGL 2.
 function canvasField(ctx:CanvasRenderingContext2D):Painter {
   const {sin,cos}=Math;
+  ctx.canvas.dataset.prism="true";
   return {
-    draw({time:t,scroll,x,y,beam,after,scene}) {
+    draw(frame) {
+      const {time:t,scroll,x,y,beam,after,scene}=frame;
       const {width:w,height:h}=ctx.canvas;
+      if(!w||!h)return;
+      const pose=projection(frame,w/frame.scale,h/frame.scale);
       ctx.clearRect(0,0,w,h);
       for(let i=0;i<400;i++){
         const z=.1+((i*.616+t*.028+scroll*.5)%1);
@@ -209,16 +198,17 @@ function canvasField(ctx:CanvasRenderingContext2D):Painter {
         return;
       }
       if(scene==="spider") {
-        ctx.lineWidth=Math.max(w*.0009,1);
-        ctx.setLineDash([1,5]);
+        ctx.lineWidth=Math.max(w*.00114,1.2);
+        ctx.setLineDash([43,4,12,6]);
         for(let i=0;i<16;i++) {
-          const z=(i/16+t*.011+scroll*.22)%1;
+          const z=(i/16+t*.011+1+frame.position*.94)%1;
           ctx.strokeStyle=i%2===0?beam:after;
-          ctx.globalAlpha=.64*sin(Math.PI*z);
+          ctx.globalAlpha=.53*sin(Math.PI*z);
           ctx.beginPath();
           for(let j=0;j<7;j++) {
             const a=j*Math.PI/3+.21+z*.24+.16*sin(t*.29);
-            ctx.lineTo(w*(.32+x*.019)+cos(a)*h*(.17+.71*z),h*(.54+y*.013+sin(a)*(.17+.71*z)));
+            const size=pose.r*(.52+1.31*z);
+            ctx.lineTo(w*(pose.x+x*.019)+cos(a)*h*size,h*(pose.y+y*.013+sin(a)*size));
           }
           ctx.stroke();
         }
@@ -237,15 +227,16 @@ function canvasField(ctx:CanvasRenderingContext2D):Painter {
         for(let j=0;j<=130;j++){
           const a=j/130;
           const wave=sin(a*9+i*.098-t*.55+x*.1)*.083+sin(a*17-i*.04+t*.6)*.05;
-          const line=scene==="blade" ? .87+.085*sin(a*9+i*.106+t*.55)+wave*.5-scroll*.32 :
+          const line=scene==="blade" ? pose.y+.069*sin(a*9+i*.106+t*.55)+wave*.5 :
             .52+(.46+wave+y*.06)*depth-scroll*i*.016;
           ctx.lineTo(a*w,h*line);
         }
         ctx.stroke();
       }
       ctx.globalAlpha=1;
+      if(scene==="edge") drawPrism(ctx,frame);
     },
-    destroy() {},
+    destroy() { delete ctx.canvas.dataset.prism; },
   };
 }
 
@@ -269,7 +260,7 @@ export function createField(canvas:HTMLCanvasElement):Painter|null {
         if(other.height!==canvas.height) other.height=canvas.height;
         lights.draw(frame);
       },
-      destroy(){ other.remove(); },
+      destroy(){ lights.destroy(); other.remove(); },
     };
   }
   const ctx=canvas.getContext("2d");

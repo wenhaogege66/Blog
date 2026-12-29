@@ -2,21 +2,27 @@ import { createField } from "./field";
 import { scenes, type Scene } from "./scenes";
 
 // A single canvas is shared by all four scenes. Only the opening has ambient
-// motion. The other three timelines are sampled on demand while scrolling.
+// motion. The other scenes redraw on scroll and while the pointer is settling.
 export function attachLights(canvas:HTMLCanvasElement, intro:HTMLElement) {
   let painter=createField(canvas);
   let scene:Scene=scenes[0], position=0, paused=true;
   let x=0, y=0, tx=0, ty=0, age=0, last=0, job=0;
   let lost=false, visible=true, scale=1;
-  const live=()=>!paused && scene.key==="edge" && position<=.001 && !document.hidden && !lost;
+  const story=intro.parentElement!;
+  const opening=()=>scene.key==="edge" && position<=.001;
+  const drift=()=>Math.abs(tx-x)+Math.abs(ty-y)>.001;
+  const live=()=>!paused && visible && !document.hidden && !lost && (opening()||drift());
   function draw() {
     if(lost||!visible||document.hidden||!painter) return;
-    const ambient = scene.key==="edge" ? Math.max(0,1-Math.max(0,position)*1.67) : 0;
+    const ambient = paused ? 0 : Math.max(0,1-Math.abs(position)*1.9);
     // Freeze the clock on first scroll. Multiplying elapsed time by an
     // easing curve would make the speed depend on time spent on the page.
     const time = paused ? 0 : (scene.key==="edge"?age:0)+position*4.8+6;
     const progress = paused ? 0 : Math.max(0,Math.min(1,position+.2));
-    painter.draw({scene:scene.key, beam:scene.beam, after:scene.secondary, time,scroll:progress,scale,x:paused?0:x*ambient,y:paused?0:y*ambient});
+    painter.draw({
+      scene:scene.key, beam:scene.beam, after:scene.secondary, scale, time,
+      scroll:progress, position:paused?0:position, x:x*ambient, y:y*ambient,
+    });
   }
   function tick(now:number) {
     job=0;
@@ -25,13 +31,15 @@ export function attachLights(canvas:HTMLCanvasElement, intro:HTMLElement) {
     if(last && now-last<15) return;
     const dt=last?Math.min(.06,(now-last)/1000):.016;
     last=now;
-    age+=dt;
-    if(Math.abs(tx-x)+Math.abs(ty-y)>.0001) {
-      const f=1-Math.exp(-dt*5.4);
+    if(opening()) age+=dt;
+    if(drift()) {
+      const f=1-Math.exp(-dt*9.2);
       x+=(tx-x)*f;
       y+=(ty-y)*f;
-      intro.style.setProperty("--drift-x",(x*12).toFixed(2)+"px");
-      intro.style.setProperty("--drift-y",(y*9).toFixed(2)+"px");
+      if (opening()) {
+        intro.style.setProperty("--drift-x",(x*12).toFixed(2)+"px");
+        intro.style.setProperty("--drift-y",(y*9).toFixed(2)+"px");
+      }
     }
     draw();
   }
@@ -43,15 +51,19 @@ export function attachLights(canvas:HTMLCanvasElement, intro:HTMLElement) {
     if(!job || !last) draw();
   }
   function cursor(e:PointerEvent) {
-    if(!live()||e.pointerType!=="mouse") return;
+    if(paused||lost||!visible||e.pointerType!=="mouse") return;
     tx=e.clientX*2/innerWidth-1;
     ty=e.clientY*2/innerHeight-1;
+    if(!job && live()) job=requestAnimationFrame(tick);
   }
-  function reset(){tx=ty=0;}
+  function reset(){
+    tx=ty=0;
+    if(!job && live()) job=requestAnimationFrame(tick);
+  }
   function restore(){lost=false;painter?.destroy();painter=createField(canvas);sync();}
   function stop(e:Event){e.preventDefault();lost=true;sync();}
-  intro.addEventListener("pointermove",cursor,{passive:true});
-  intro.addEventListener("pointerleave",reset);
+  story.addEventListener("pointermove",cursor,{passive:true});
+  story.addEventListener("pointerleave",reset);
   canvas.addEventListener("webglcontextlost",stop);
   canvas.addEventListener("webglcontextrestored",restore);
   document.addEventListener("visibilitychange",sync);
@@ -65,6 +77,13 @@ export function attachLights(canvas:HTMLCanvasElement, intro:HTMLElement) {
     },
     seek(next:Scene,screen:number,intensity:number,frozen:boolean) {
       visible=intensity>.001;
+      if (next!==scene || frozen || !visible) {
+        x=tx=y=ty=0;
+        if (scene.key==="edge") {
+          intro.style.removeProperty("--drift-x");
+          intro.style.removeProperty("--drift-y");
+        }
+      }
       scene=next;
       position=screen;
       paused=frozen;
@@ -74,8 +93,8 @@ export function attachLights(canvas:HTMLCanvasElement, intro:HTMLElement) {
     dispose() {
       cancelAnimationFrame(job);
       painter?.destroy();
-      intro.removeEventListener("pointermove",cursor);
-      intro.removeEventListener("pointerleave",reset);
+      story.removeEventListener("pointermove",cursor);
+      story.removeEventListener("pointerleave",reset);
       canvas.removeEventListener("webglcontextlost",stop);
       canvas.removeEventListener("webglcontextrestored",restore);
       document.removeEventListener("visibilitychange",sync);
