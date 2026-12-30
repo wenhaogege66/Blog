@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Github, Menu, Moon, Pause, Play, Sun, X } from "lucide-react";
 import { useTheme } from "@/contexts/theme-context";
+import SceneAudio from "./scene-audio";
 
 const links = [
   { name: "首页", id: "home", path: "/#home" },
@@ -23,7 +24,7 @@ function Mark() {
   );
 }
 
-export default function Navigation() {
+export default function Navigation({tracks}:{tracks:Record<string,string>}) {
   const path = usePathname();
   const home = path === "/";
   const [open, setOpen] = useState(false);
@@ -132,6 +133,7 @@ export default function Navigation() {
           <a aria-label="GitHub 个人主页" title="GitHub" className="icon-btn" href="https://github.com/wenhaogege66" target="_blank" rel="noopener noreferrer">
             <Github size={22} />
           </a>
+          {home && Object.keys(tracks).length>0 && <SceneAudio tracks={tracks}/>}
           <button className="icon-btn pause-fx with-js" type="button" onClick={toggleMotion} title={motionLabel} aria-label={motionLabel}>
             {still ? <Play size={18} /> : <Pause size={18} />}
           </button>

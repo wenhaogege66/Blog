@@ -2,19 +2,23 @@
 import { createRequire } from "node:module";
 import { strict as assert } from "node:assert";
 import { fileURLToPath } from "node:url";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const catalog=JSON.parse(readFileSync(new URL("../../src/lib/highlights.json",import.meta.url),"utf8"));
+const scores=catalog.map(({key})=>["m4a","mp3"].find(ext=>
+  existsSync(new URL("../../public/motion/pv/"+key+"."+ext,import.meta.url))
+));
 const engine=process.env.ENGINE||"chromium";
 const pw=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||"playwright");
 const base=process.env.SITE||"http://127.0.0.1:3198";
 const browser=await pw[engine].launch(engine==="chromium"?{args:["--enable-gpu","--use-angle=metal"]}:{});
 const viewport=process.env.PHONE?{width:390,height:844}:{width:1440,height:900};
 const page=await browser.newPage({viewport,hasTouch:!!process.env.PHONE,reducedMotion:"no-preference"});
-const errors=[],loaded=new Set(),outside=[];
+const errors=[],loaded=new Set(),outside=[],audioRequests=[];
 page.on("pageerror",e=>errors.push(e.message));
 page.on("request",req=>{
   if(req.url().endsWith(".mp4")) loaded.add(new URL(req.url()).pathname);
+  if(/\.(mp3|m4a)$/.test(req.url()))audioRequests.push(req.url());
   if(/^https?:/.test(req.url()) && new URL(req.url()).origin!==new URL(base).origin) outside.push(req.url());
 });
 try{
@@ -99,6 +103,8 @@ try{
     console.log(scene,[a,b,c,fixed,back,first].map(s=>s[0].toFixed(3)).join(" → "),"pixel check ok");
   }
   assert.equal(loaded.size,4);
+  assert.deepEqual(audioRequests,[],"no audio transfer before opting in");
+  assert.equal(await page.locator(".scene-audio").count(),scores[3]?1:0);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   const tabs=page.locator(".clip-tabs button");
   const modal=page.locator("dialog.clip-library");
@@ -132,6 +138,7 @@ try{
   });
   assert(!await page.locator(".keyframe").last().isVisible());
   assert(!await page.locator(".official-trailer").last().isVisible());
+  assert.equal(await page.locator(".scene-audio").count(),0);
   await page.locator(".clip-cue").last().click();
   await modal.getByRole("button",{name:"恢复默认"}).click();
   await modal.locator(".clip-done").click();
@@ -155,9 +162,11 @@ try{
     return document.querySelector(".story").dataset.scene==="spider" && !v.seeking && Math.abs(v.currentTime-time)<.012;
   },catalog[1].frames);
   console.log("rapid chapter jumps ok");
+  assert.equal(await page.locator(".scene-audio").count(),scores[1]?1:0);
   loaded.clear();
   await page.goto(base+"/?view=art",{waitUntil:"networkidle"});
   await page.waitForSelector('.story[data-cinema="art"] .plate[data-movie="ready"]');
+  assert.equal(await page.locator(".scene-audio").count(),0);
   assert.deepEqual([...loaded],["/motion/edge.mp4"]);
   assert(await page.locator(".keyframe").first().isVisible());
   await page.goto(base+"/?view=film",{waitUntil:"networkidle"});
