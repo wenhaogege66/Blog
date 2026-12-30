@@ -1,6 +1,10 @@
 /* The extra runway is normal document flow. Native wheel, touch, scrollbar,
    anchor and keyboard movement all sample exactly the same position. */
 html[data-reel] { scroll-behavior:auto!important; }
+.scene-audio[aria-pressed=true] { color:var(--flame); }
+@media(max-width:372px) {
+  .bar:has(.scene-audio) .brand span { display:none; }
+}
 :is([data-reel] .story,.story[data-cinema]) .shot-run { position:relative; }
 :is([data-reel] .story,.story[data-cinema]) .shot-run::after { content:""; display:block; height:clamp(420px,102svh,1310px); }
 :is([data-reel] .story,.story[data-cinema]) #home.shot-run::after { height:clamp(450px,112svh,1480px); }

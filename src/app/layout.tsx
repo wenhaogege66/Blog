@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import "@fontsource-variable/space-grotesk/index.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./globals.css";
@@ -6,6 +8,7 @@ import { ThemeProvider } from "@/contexts/theme-context";
 import PointerLight from "@/components/pointer-light";
 import Navigation from "@/components/navigation";
 import ContactSection from "@/components/contact-section";
+import { scenes } from "@/lib/scenes";
 
 const title = "文豪 Wenhao · 做自己人生的甲方";
 const description = "做自己人生的甲方。我是文豪，浙大计算机研究生。来看看我在 ONE2X 参与的 Medeo、开源项目、喜欢的作品和旅行照片。";
@@ -30,6 +33,14 @@ const reserveShots = `if(location.pathname==='/' && !document.documentElement.da
 }`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // Only explicitly published audio belongs on the site. Full-size PVs and
+  // working files in source-media never enter this list or the build.
+  const tracks:Record<string,string>={};
+  for(const {key} of scenes) {
+    const track=["m4a","mp3"].map(ext=>"/motion/pv/"+key+"."+ext)
+      .find(url=>existsSync(join(process.cwd(),"public",url)));
+    if(track) tracks[key]=track;
+  }
   return (
     <html lang="zh-CN" data-theme="dark" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: restoreTheme+reserveShots }} /></head>
@@ -46,7 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider>
           <a href="#main" className="skip-link">跳到正文</a>
           <PointerLight />
-          <Navigation />
+          <Navigation tracks={tracks} />
           {children}
           <ContactSection />
         </ThemeProvider>
