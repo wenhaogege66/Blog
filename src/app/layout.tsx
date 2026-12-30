@@ -23,11 +23,16 @@ export const metadata: Metadata = {
 };
 
 const restoreTheme = "try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light';if(localStorage.getItem('wenhao-still')==='1')document.documentElement.dataset.still='true'}catch{}";
+// Reserve the pinned intervals before the browser resolves a deep link.
+const reserveShots = `if(location.pathname==='/' && !document.documentElement.dataset.still && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const view=new URLSearchParams(location.search).get('view');
+  if(view!=='still')document.documentElement.dataset.reel=(view==='film'||view==='art')?view:'pv';
+}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN" data-theme="dark" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: restoreTheme }} /></head>
+      <head><script dangerouslySetInnerHTML={{ __html: restoreTheme+reserveShots }} /></head>
       <body>
         <noscript><style>{`
           .with-js{display:none!important}

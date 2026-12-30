@@ -1,0 +1,248 @@
+/* The extra runway is normal document flow. Native wheel, touch, scrollbar,
+   anchor and keyboard movement all sample exactly the same position. */
+html[data-reel] { scroll-behavior:auto!important; }
+:is([data-reel] .story,.story[data-cinema]) .shot-run { position:relative; }
+:is([data-reel] .story,.story[data-cinema]) .shot-run::after { content:""; display:block; height:clamp(420px,102svh,1310px); }
+:is([data-reel] .story,.story[data-cinema]) #home.shot-run::after { height:clamp(450px,112svh,1480px); }
+:is([data-reel] .story,.story[data-cinema]) .shot-run > :is(.hero,.chapter-head) { position:sticky; top:0; }
+@media(max-height:560px) {
+  :is([data-reel] .story,.story[data-cinema]) .shot-run::after,:is([data-reel] .story,.story[data-cinema]) #home.shot-run::after { height:92svh; }
+}
+@media print {
+  :is([data-reel] .story,.story[data-cinema]) .shot-run::after { display:none; }
+}
+
+.shot-film, .film-cover {
+  pointer-events:none; position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; object-position:var(--film-focus,50% 50%); opacity:0;
+}
+[data-world=edge] { --cover:url(/motion/edge.webp); }
+[data-world=spider] { --cover:url(/motion/spider.webp); }
+[data-world=titan] { --cover:url(/motion/titan.webp); }
+[data-world=blade] { --cover:url(/motion/blade.webp); }
+:is([data-reel] .story,.story[data-cinema]) .plate:not([data-movie=error]) .environment,
+:is([data-reel=film] .story,.story[data-cinema=film],[data-reel=pv] .story,.story[data-cinema=pv]) .plate:not([data-movie=error]) .keyframe,
+.plate[data-local]:not([data-movie=error]) .keyframe {
+  display:none;
+}
+:is([data-reel] .story,.story[data-cinema]) .plate:not([data-movie=error],[data-layer=soon]:not([data-movie])) .film-cover {
+  background:#0b0a19 var(--cover) var(--film-focus,50% 50%)/cover;
+  opacity:1;
+}
+.plate[data-movie=ready] .shot-film { opacity:1; }
+.plate[data-local] { --film-focus:50% 50%; }
+.scene-actions { display:none; }
+.story[data-cinema] .still-source { display:none; }
+.story[data-cinema] .scene-actions { display:flex; align-items:center; gap:6px; }
+.scene-actions .official-trailer { min-height:42px; gap:4px; }
+.official-trailer .film-title { margin-right:10px; font-weight:650; }
+.official-trailer svg { color:var(--flame); }
+.story:is([data-cinema=art],[data-cinema=pv]) .clip-name, .story[data-cinema=film] .official-trailer { display:none; }
+.scene-actions:has([data-personal=true]) .official-trailer { display:none; }
+.story[data-cinema] .clip-name[data-personal=true] { display:inline; }
+.story[data-cinema] .clip-cue {
+  display:flex; align-items:center; gap:7px; white-space:nowrap; min-height:42px;
+  font-size:14px; font-weight:550; text-shadow:inherit;
+}
+.clip-cue svg,.clip-meter { color:var(--flame); }
+.clip-cue:is(:hover,:focus-visible) { color:var(--flame); }
+.clip-meter { height:3px; width:clamp(42px,5.4vw,86px); margin-inline:6px; background:color-mix(in srgb,currentColor 26%,transparent); }
+.clip-meter span { display:block; height:100%; background:currentColor; transform-origin:left; transform:scaleX(var(--clip,0)); }
+[data-theme=light] .story[data-cinema] .scene-credit { text-shadow:0 1px 5px #fff; }
+@media(max-width:760px), (max-aspect-ratio:9/10) {
+  [data-world=edge] { --film-focus:67% 50%; }
+  [data-world=spider] { --film-focus:60% 50%; }
+  [data-world=titan] { --film-focus:66% 50%; }
+  [data-world=blade] { --film-focus:60% 50%; }
+  .story[data-cinema] .clip-cue, .scene-actions .official-trailer { font-size:12px; gap:4px; }
+  .official-trailer .film-title { display:none; }
+  .clip-meter { width:clamp(30px,10vw,68px); margin-inline:2px; }
+}
+@media(max-width:358px) {
+  #home .clip-meter { display:none; }
+  #home .clip-name { margin-right:3px; }
+}
+@media(max-height:500px) {
+  .story[data-cinema] .clip-cue, .scene-actions .official-trailer { min-height:34px; font-size:12px; }
+  .official-trailer .film-title { display:none; }
+}
+
+/* One frame of the actual film sits under the decoder while it loads.
+   Leave room on the left for type on desktop and below for type on phones. */
+:is([data-reel=pv] .story,.story[data-cinema=pv]) {
+  & [data-world=edge] { --cover:url(/motion/pv/edge.webp); --offset:14%; }
+  & [data-world=spider] { --cover:url(/motion/pv/spider.webp); }
+  & [data-world=titan] { --cover:url(/motion/pv/titan.webp); }
+  & [data-world=blade] { --cover:url(/motion/pv/blade.webp); }
+  & .plate[data-movie=ready] .film-cover { visibility:hidden; }
+  & .plate:not([data-local],[data-movie=error]) {
+    --film-focus:var(--aim,50%) 50%;
+    & .hero-art {
+      transform:none; will-change:auto;
+      background:radial-gradient(ellipse at 43% 68%,color-mix(in srgb,var(--after) 34%,transparent),transparent 65%),
+        radial-gradient(ellipse at 24% 28%,color-mix(in srgb,var(--beam) 22%,transparent),transparent 52%);
+    }
+    & :is(.shot-film,.film-cover) {
+      left:var(--offset,18%);
+      mask-image:linear-gradient(90deg,transparent,#000 28%);
+    }
+    /* Poster and first decoded frame share this crop. */
+    &[data-world=edge]:is(:not([data-shot]),[data-shot=lucy]) :is(.shot-film,.film-cover) {
+      left:40%; width:68%; height:min(96%,39vw); top:clamp(2%,41% - 19.5vw,20%);
+      mask-image:linear-gradient(90deg,transparent,#000 24%),linear-gradient(to bottom,transparent,#000 22% 72%,transparent);
+      mask-composite:intersect;
+    }
+    &[data-shot=david] { --offset:0%; --aim:82%; }
+    &[data-shot=rush] { --offset:7%; --aim:59%; }
+    &[data-shot=jump] { --offset:25%; --aim:32%; }
+    &[data-shot=optic] { --offset:24%; --aim:40%; }
+    &[data-shot=optic] .shot-film {
+      top:11%;
+      mask-image:linear-gradient(90deg,transparent,#000 28%),linear-gradient(transparent,#000 14%);
+      mask-composite:intersect;
+    }
+    &[data-shot=moon] { --offset:20%; }
+    &[data-shot=flight] { --offset:10%; --aim:60%; }
+    &[data-shot=run] {
+      --offset:clamp(15%,calc(44% - var(--track,32%) * .66),37%);
+      --aim:var(--track,32%);
+    }
+  }
+}
+@media(max-width:760px) and (max-aspect-ratio:6/5), (max-aspect-ratio:9/10) {
+  :is([data-reel=pv] .story,.story[data-cinema=pv]) .plate:not([data-local],[data-movie=error]) {
+    --film-focus:var(--track,var(--aim,50%)) 50%;
+    & :is(.shot-film,.film-cover) {
+      left:0; height:68%;
+      mask-image:linear-gradient(to top,transparent,#000 30%);
+    }
+    &[data-world=edge]:is(:not([data-shot]),[data-shot=lucy]) :is(.shot-film,.film-cover) {
+      left:0; width:100%; height:min(62%,73vw); top:clamp(0%,27% - 36.5vw,12%);
+      mask-image:linear-gradient(180deg,transparent,#000 20% 70%,transparent);
+    }
+    &[data-shot=optic] .shot-film {
+      height:54%; top:13%;
+      mask-image:linear-gradient(180deg,transparent,#000 15% 63%,transparent);
+    }
+    &:is([data-shot=swing],[data-shot=mikasa],[data-shot=draw]) .shot-film {
+      height:57%; top:6%;
+      mask-image:linear-gradient(180deg,transparent,#000 13% 70%,transparent);
+    }
+    &[data-shot=david] { --aim:94%; }
+    &[data-shot=jump] { --aim:24%; }
+    &[data-shot=mask] { --aim:46%; }
+    &[data-shot=flight] { --aim:66%; }
+    &[data-shot=titan] { --aim:39%; }
+  }
+  [data-theme=dark] .story[data-cinema=pv] [data-shot=moon] .hero-light {
+    background:linear-gradient(0deg,var(--bg),transparent 56%),
+      linear-gradient(180deg,#04071ada,rgba(4,7,26,.55) 28%,transparent 42%);
+  }
+}
+
+/* Existing key art stays still above the independent environment footage.
+   Only the shared chapter boundary clips this layout. */
+:is([data-reel=art] .story,.story[data-cinema=art]) .plate:not([data-local],[data-movie=error]) .hero-art {
+  transform:none;
+  will-change:auto;
+}
+:is([data-reel=art] .story,.story[data-cinema=art]) .plate:not([data-local],[data-movie=error]) .keyframe {
+  inset:var(--still-inset);
+  --focus:var(--still-focus);
+  mask-image:var(--still-mask),linear-gradient(to top,transparent 3%,#000 31% 83%,#0007);
+  mask-composite:intersect;
+}
+[data-world=edge] {
+  --still-inset:0 0 0 32%; --still-focus:72% 47%;
+  --still-mask:linear-gradient(108deg,transparent 24%,#000 48%);
+}
+[data-world=spider] {
+  --still-inset:0 -1% 0 30%; --still-focus:52% center;
+  --still-mask:radial-gradient(ellipse 55% 67% at 62% 47%,#000 54%,transparent);
+}
+[data-world=titan] {
+  --still-inset:0 0 0 50%; --still-focus:47% 17%;
+  --still-mask:linear-gradient(104deg,transparent 6%,#000 37%);
+}
+[data-world=blade] {
+  --still-inset:0 0 0 46%; --still-focus:51% 27%;
+  --still-mask:radial-gradient(ellipse 54% 64% at 60% 44%,#000 52%,transparent);
+}
+[data-theme=dark] .story[data-cinema=art] .plate:not([data-local],[data-movie=error]) .hero-light {
+  background:linear-gradient(0deg,var(--bg),#06091bf0 4%,#070c207d 13%,transparent 36%),
+    linear-gradient(180deg,#04071aee,#0508191c 17%,transparent 29%),
+    var(--title-shadow,linear-gradient(transparent,transparent)),
+    linear-gradient(90deg,#030515bc,#03081b82 30%,transparent 70%);
+}
+[data-world=edge] { --title-shadow:radial-gradient(ellipse at 41% 42%,#02071e70,transparent 35%); }
+@media(min-aspect-ratio:9/10) and (max-aspect-ratio:7/5) {
+  [data-world=edge] {
+    --still-inset:0 0 max(3%,calc(100% - 75vw)) 32%;
+    --still-focus:74% 50%;
+    --still-mask:linear-gradient(104deg,transparent 16%,#000 46%);
+  }
+  [data-world=spider] { --still-inset:0 0 6% 31%; }
+}
+@media(max-width:760px) and (max-aspect-ratio:6/5), (max-aspect-ratio:9/10) {
+  :is([data-reel=art] .story,.story[data-cinema=art]) .plate:not([data-local],[data-movie=error]) .keyframe {
+    inset:0 0 42%;
+    mask-image:linear-gradient(0deg,transparent,#000 40% 86%,#0008);
+  }
+  [data-world=edge] { --still-focus:77% 43%; }
+  [data-world=spider] { --still-focus:54% center; }
+  [data-world=titan] { --still-focus:49% 17%; }
+  [data-world=blade] { --still-focus:50% 9%; }
+  [data-theme=dark] .story[data-cinema=art] .plate:not([data-local],[data-movie=error]) .hero-light {
+    background:linear-gradient(0deg,var(--bg),#06091bef 11%,#06091b85 39%,transparent 65%),
+      linear-gradient(180deg,#04071ae5,transparent 23%);
+  }
+}
+
+/* The player has no background playback or remote upload endpoint.
+   File and trim controls stay off the canvas until requested. */
+.clip-library {
+  --accent:#95f5f3; --rule:#ffffff29; color-scheme:dark;
+  width:min(468px,100vw - 32px); max-width:none; max-height:calc(100dvh - 44px);
+  margin:auto; background:linear-gradient(150deg,#132436 0%,#0b101c 40%);
+  color:#f3f9ff; border:1px solid #6cdce566; border-top:3px solid var(--accent);
+  box-shadow:0 24px 100px #020411bb; overscroll-behavior:contain;
+}
+.clip-library::backdrop { background:#040819bc; backdrop-filter:blur(10px); }
+.clip-inner { padding:clamp(16px,4vw,28px); }
+.clip-inner header,.clip-actions,.trim-fields,.clip-inner button { display:flex; align-items:center; }
+.clip-inner header { justify-content:space-between; }
+.clip-inner h2 { font-size:clamp(22px,5vw,28px); font-weight:700; letter-spacing:-.04em; }
+.clip-inner button { gap:7px; justify-content:center; min-height:44px; font-size:14px; font-weight:600; }
+.clip-inner header button { width:44px; margin-right:-10px; }
+.clip-inner button:not(:disabled):hover { color:var(--accent); }
+.clip-inner button:disabled { cursor:wait; opacity:.58; }
+.clip-inner p { font-size:14px; color:#b4c2d5; text-wrap:pretty; margin-top:6px; }
+.clip-inner p[role=alert] { color:#ffadac; margin-block:12px; }
+.clip-inner strong { display:block; font-size:17px; }
+.clip-current { display:block; font-size:14px; color:var(--accent); overflow-wrap:anywhere; }
+.clip-tabs { display:grid; grid-template-columns:repeat(4,1fr); margin-block:20px; }
+.clip-tabs button { border-block:1px solid var(--rule); padding:8px 2px; }
+.clip-tabs button[aria-pressed=true] { border-bottom:2px solid var(--accent); background:#88f6ff14; color:var(--accent); }
+.clip-tabs span { font:500 11px/1 var(--mono); opacity:.7; }
+.clip-inner .file-action,.clip-inner button[type=submit] { background:var(--accent); color:#0b1122; padding:0 16px; }
+.clip-inner :is(.file-action,button[type=submit]):not(:disabled):hover { color:#09111b; background:white; }
+.clip-actions { gap:16px; margin-block:18px 10px; flex-wrap:wrap; }
+.trim-preview { width:100%; height:clamp(112px,18dvh,195px); background:#03060d; object-fit:contain; }
+.trim-track { display:flex; gap:12px; align-items:center; margin:0 0 8px; }
+.trim-track input { flex:1; min-width:0; height:42px; cursor:ew-resize; accent-color:var(--accent); }
+.trim-track output { font:500 12px/1 var(--mono); }
+.trim-fields { gap:12px; }
+.trim-fields > div { flex:1; min-width:0; }
+.trim-fields button { font-weight:500; color:var(--accent); }
+.trim-fields label { color:#d9dfec; font-size:13px; }
+.trim-fields input {
+  display:block; margin-top:5px; font-family:var(--mono); font-size:16px;
+  background:#050e1b; color:white; width:100%; min-height:44px; border:1px solid #526075; padding:6px 9px;
+}
+.clip-inner button[type=submit] { margin-top:6px; width:100%; }
+.clip-inner .clip-done { border-top:1px solid var(--rule); width:100%; margin:24px 0 -8px; padding-top:10px; }
+@media (max-width:385px) {
+  .clip-tabs button { flex-direction:column; gap:5px; }
+  .clip-actions { gap:10px; }
+  .clip-inner .file-action { padding:0 11px; }
+}

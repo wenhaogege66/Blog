@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import { locateChapter, readingShade, seamFor } from "../src/lib/chapters.ts";
 import { projection } from "../src/lib/projection.ts";
+import { clipTime, sampleShot, trackFocus } from "../src/lib/scroll-film.ts";
+const highlights=JSON.parse(readFileSync(new URL("../src/lib/highlights.json",import.meta.url),"utf8"));
 
 const chapters = [
   { top: 0, content: Infinity },
@@ -121,4 +124,93 @@ test("scene composition can be scrubbed in either direction with no accumulated 
     }
     assert.deepEqual(path.reverse().map(sample),forward.reverse());
   }
+});
+
+test("all movie frames are reachable and reversible, including the pinned interval", () => {
+  for (const first of [true,false]) {
+    for(const height of [844,900,390]) {
+      const top=first?0:height*2;
+      const hold=height*(first?1.12:1.02);
+      const shot={first,top,hold,end:top+height+hold};
+      const at=y=>sampleShot(shot,top+y,height);
+      const travel=Array.from({length:Math.ceil(height*2+hold)+2},(_,i)=>i-height);
+      const forward=travel.map(y=>at(y).progress);
+      assert.deepEqual(forward,travel.toReversed().map(y=>at(y).progress).reverse());
+      assert.equal(forward[0],0);
+      assert.equal(forward.at(-1),1);
+      assert.equal(at(0).progress,first?0:.18);
+      assert(Math.abs(at(hold).progress-.82)<1e-6);
+      assert(Math.abs(at(hold/2).screen)<1e-6);
+      assert(Math.abs(at(hold+height*.4).screen-.4)<1e-6);
+      assert.equal(at(-height/2).screen,-.5);
+      assert(forward.every((progress,i)=>!i||progress>=forward[i-1]));
+      assert.equal(new Set(forward.map(p=>Math.floor(clipTime(p,4,120)*30))).size,120);
+    }
+  }
+});
+
+test("each PV reaches its final highlight before the heading gives way to the copy",()=>{
+  assert.deepEqual(highlights.map(c=>c.key),["edge","spider","titan","blade"]);
+  for(const clip of highlights) {
+    const {frames,tail,cues}=clip;
+    const first=clip.key==="edge";
+    assert.equal(cues[0].frame,0);
+    assert(tail>0 && frames-1-tail>=cues.at(-1).frame);
+    for(const height of [390,568,844,900,1080]) {
+      const top=first?0:height*2;
+      const hold=Math.round(height*(height<=560?.92:first?1.12:1.02));
+      const end=top+hold+4*height;
+      const frame=y=>{
+        const p=sampleShot({first,top,hold,end},y,height,clip).progress;
+        return Math.floor(clipTime(p,frames/24,frames)*24);
+      };
+      const start=first?0:top-height;
+      const travel=Array.from({length:end-start+1},(_,i)=>i+start);
+      const forward=travel.map(frame);
+      assert.equal(frame(top+hold),frames-1-tail);
+      assert.deepEqual([...new Set(forward)],Array.from({length:frames},(_,i)=>i));
+      assert.deepEqual(travel.reverse().map(frame),forward.reverse());
+    }
+  }
+});
+
+test("portrait crops hit each framing key and return without drift",()=>{
+  for(const {frames,cues} of highlights) {
+    for(const [i,{frame,track}] of cues.entries()) {
+      if(!track)continue;
+      const length=(cues[i+1]?.frame??frames)-frame;
+      assert.equal(track[0][0],0);
+      assert.equal(track.at(-1)[0],length-1);
+      for(const [index,[n,x]] of track.entries()){
+        assert.equal(trackFocus(track,n),x);
+        if(index)assert(n>track[index-1][0]);
+      }
+      const positions=Array.from({length},(_,k)=>k);
+      const forward=positions.map(k=>trackFocus(track,k));
+      assert(forward.every(x=>x>=0 && x<=100));
+      assert.deepEqual(positions.reverse().map(k=>trackFocus(track,k)),forward.reverse());
+    }
+  }
+});
+
+test("the footage keeps advancing under the copy until the chapter leaves",()=>{
+  const shot={first:false,top:1000,hold:900,end:6500};
+  const at=y=>sampleShot(shot,y,900).progress;
+  assert(at(3750)>at(3250));
+  assert(at(6300)>at(5300));
+  assert(at(6300)<1);
+  assert.equal(at(6500),1);
+  assert.equal(at(7150),1);
+});
+
+test("frame samples stay inside the duration and the selected trim range",()=>{
+  assert.equal(clipTime(-9,0),0);
+  assert.equal(clipTime(.5,Infinity),0);
+  assert.equal(clipTime(-1,5),0);
+  assert(clipTime(1,.009)<.009);
+  assert(clipTime(1,4,120)<4);
+  assert(clipTime(1,4,120)>119/30);
+  for(let i=0;i<120;i++) assert.equal(Math.floor(clipTime(i/119,4,120)*30),i);
+  assert.equal(clipTime(13,1.5),1.48);
+  assert.equal(clipTime(.5,1.5),.74);
 });

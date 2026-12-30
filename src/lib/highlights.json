@@ -1,0 +1,238 @@
+[
+  {
+    "key": "edge",
+    "name": "霓虹残影",
+    "frames": 117,
+    "tail": 14,
+    "cues": [
+      {
+        "frame": 0,
+        "shot": "lucy"
+      },
+      {
+        "frame": 18,
+        "shot": "david"
+      },
+      {
+        "frame": 25,
+        "shot": "rush"
+      },
+      {
+        "frame": 48,
+        "shot": "jump"
+      },
+      {
+        "frame": 68,
+        "shot": "optic"
+      },
+      {
+        "frame": 98,
+        "shot": "moon"
+      }
+    ],
+    "url": "/motion/pv/edge.mp4"
+  },
+  {
+    "key": "spider",
+    "name": "穿越裂隙",
+    "frames": 107,
+    "tail": 12,
+    "cues": [
+      {
+        "frame": 0,
+        "shot": "portal"
+      },
+      {
+        "frame": 16,
+        "shot": "mask"
+      },
+      {
+        "frame": 36,
+        "shot": "swing",
+        "track": [
+          [
+            0,
+            50
+          ],
+          [
+            13,
+            57
+          ],
+          [
+            19,
+            53
+          ],
+          [
+            26,
+            57
+          ],
+          [
+            34,
+            63
+          ],
+          [
+            40,
+            57
+          ],
+          [
+            46,
+            46
+          ],
+          [
+            51,
+            19
+          ],
+          [
+            54,
+            19
+          ],
+          [
+            58,
+            36
+          ],
+          [
+            65,
+            44
+          ],
+          [
+            70,
+            48
+          ]
+        ]
+      }
+    ],
+    "url": "/motion/pv/spider.mp4"
+  },
+  {
+    "key": "titan",
+    "name": "破空回望",
+    "frames": 127,
+    "tail": 15,
+    "cues": [
+      {
+        "frame": 0,
+        "shot": "gear"
+      },
+      {
+        "frame": 16,
+        "shot": "armor"
+      },
+      {
+        "frame": 43,
+        "shot": "flight"
+      },
+      {
+        "frame": 82,
+        "shot": "mikasa",
+        "track": [
+          [
+            0,
+            44
+          ],
+          [
+            6,
+            31
+          ],
+          [
+            12,
+            28
+          ],
+          [
+            17,
+            32
+          ],
+          [
+            21,
+            28
+          ]
+        ]
+      },
+      {
+        "frame": 104,
+        "shot": "titan"
+      }
+    ],
+    "url": "/motion/pv/titan.mp4"
+  },
+  {
+    "key": "blade",
+    "name": "雪林刀光",
+    "frames": 120,
+    "tail": 4,
+    "cues": [
+      {
+        "frame": 0,
+        "shot": "breath"
+      },
+      {
+        "frame": 34,
+        "shot": "run",
+        "track": [
+          [
+            0,
+            5
+          ],
+          [
+            4,
+            11
+          ],
+          [
+            8,
+            29
+          ],
+          [
+            11,
+            54
+          ],
+          [
+            13,
+            62
+          ],
+          [
+            16,
+            38
+          ],
+          [
+            22,
+            43
+          ],
+          [
+            29,
+            44
+          ]
+        ]
+      },
+      {
+        "frame": 64,
+        "shot": "steel"
+      },
+      {
+        "frame": 77,
+        "shot": "draw",
+        "track": [
+          [
+            0,
+            35
+          ],
+          [
+            16,
+            37
+          ],
+          [
+            26,
+            44
+          ],
+          [
+            32,
+            38
+          ],
+          [
+            42,
+            32
+          ]
+        ]
+      }
+    ],
+    "url": "/motion/pv/blade.mp4"
+  }
+]

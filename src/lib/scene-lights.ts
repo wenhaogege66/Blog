@@ -1,15 +1,17 @@
 import { createField } from "./field";
 import { scenes, type Scene } from "./scenes";
 
-// A single canvas is shared by all four scenes. Only the opening has ambient
-// motion. The other scenes redraw on scroll and while the pointer is settling.
+// One canvas for all scenes. With a film the clock follows its position.
+// With stills the opening keeps its original ambient animation.
 export function attachLights(canvas:HTMLCanvasElement, intro:HTMLElement) {
   let painter=createField(canvas);
   let scene:Scene=scenes[0], position=0, paused=true;
+  let phase:number|undefined;
   let x=0, y=0, tx=0, ty=0, age=0, last=0, job=0;
   let lost=false, visible=true, scale=1;
   const story=intro.parentElement!;
-  const opening=()=>scene.key==="edge" && position<=.001;
+  const atHome=()=>scene.key==="edge" && position<=.001;
+  const opening=()=>phase===undefined && atHome();
   const drift=()=>Math.abs(tx-x)+Math.abs(ty-y)>.001;
   const live=()=>!paused && visible && !document.hidden && !lost && (opening()||drift());
   function draw() {
@@ -17,7 +19,8 @@ export function attachLights(canvas:HTMLCanvasElement, intro:HTMLElement) {
     const ambient = paused ? 0 : Math.max(0,1-Math.abs(position)*1.9);
     // Freeze the clock on first scroll. Multiplying elapsed time by an
     // easing curve would make the speed depend on time spent on the page.
-    const time = paused ? 0 : (scene.key==="edge"?age:0)+position*4.8+6;
+    const elapsed = phase===undefined ? (scene.key==="edge"?age:0) : (phase-(scene.key==="edge"?0:.18))*5.2;
+    const time = paused ? 0 : elapsed+position*4.8+6;
     const progress = paused ? 0 : Math.max(0,Math.min(1,position+.2));
     painter.draw({
       scene:scene.key, beam:scene.beam, after:scene.secondary, scale, time,
@@ -36,7 +39,7 @@ export function attachLights(canvas:HTMLCanvasElement, intro:HTMLElement) {
       const f=1-Math.exp(-dt*9.2);
       x+=(tx-x)*f;
       y+=(ty-y)*f;
-      if (opening()) {
+      if (atHome()) {
         intro.style.setProperty("--drift-x",(x*12).toFixed(2)+"px");
         intro.style.setProperty("--drift-y",(y*9).toFixed(2)+"px");
       }
@@ -75,7 +78,8 @@ export function attachLights(canvas:HTMLCanvasElement, intro:HTMLElement) {
       if(canvas.width!==w) canvas.width=w;
       if(canvas.height!==h) canvas.height=h;
     },
-    seek(next:Scene,screen:number,intensity:number,frozen:boolean) {
+    seek(next:Scene,screen:number,intensity:number,frozen:boolean,playhead?:number) {
+      phase=playhead;
       visible=intensity>.001;
       if (next!==scene || frozen || !visible) {
         x=tx=y=ty=0;

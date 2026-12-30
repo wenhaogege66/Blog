@@ -7,6 +7,7 @@
 @import "./covers.css";
 @import "./motion.css";
 @import "./story.css";
+@import "./cinema.css";
 
 :root {
   color-scheme: dark;

@@ -1,5 +1,16 @@
 # 站内画面来源
 
+默认背景使用站主提供的四段预告片素材。剪辑脚本见 [highlights.mjs](scripts/cinema/highlights.mjs)，无声选段和对应的首帧封面见 [public/motion/pv](public/motion/pv/)。完整原片仅保存在本机素材目录。下列官方链接用于标注作品来源。
+
+| 选段 | 官方预告 | 帧数 |
+| --- | --- | --- |
+| [霓虹残影](public/motion/pv/edge.mp4) | [Netflix《赛博朋克：边缘行者》第一季](https://www.netflix.com/tudum/articles/cyberpunk-edgerunners-trailer) | 117 |
+| [穿越裂隙](public/motion/pv/spider.mp4) | [索尼影业《蜘蛛侠：纵横宇宙》](https://www.youtube.com/watch?v=cqGjhVJWtEg) | 107 |
+| [破空回望](public/motion/pv/titan.mp4) | [《进击的巨人》完结篇后篇第二支 PV](https://shingeki.tv/news/archives/7879) | 127 |
+| [雪林刀光](public/motion/pv/blade.mp4) | [《鬼灭之刃》立志篇第一支 PV](https://kimetsu.com/anime/risshihen/news/?id=49364) | 120 |
+
+旧版对比入口保留《霓虹夜航》《倒悬都会》《暮色城垣》《月下灯桥》四段原创 3D 样片。场景与镜头代码见 [scripts/cinema](scripts/cinema/)，样片和封面见 [public/motion](public/motion/)。
+
 下表对应 `public/visuals/` 中的 17 张图。书封来自图书商品页，影视和游戏画面来自发行方、制作方或作品官网。仅做网页交付所需的尺寸与格式转换，分辨率为站内文件尺寸。四幕加载时用作占位图的四张缩略图与对应大图同源。
 
 图片、剧照、角色及标识归各自权利人所有。这里记录网站使用的素材及出处，未逐项取得单独的转载授权。
