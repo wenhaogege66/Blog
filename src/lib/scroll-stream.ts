@@ -1,7 +1,7 @@
 import streams from "./streams.json";
 
 type Stream = (typeof streams)[keyof typeof streams];
-type InitialRead = {path:string;controller:AbortController;request:Promise<Response|null>};
+type InitialRead = {path:string;controller:AbortController;read:()=>Promise<Response|null>};
 
 // A single forward fetch for each part prevents a new network range request
 // for every jump. Scrubbing still uses the browser's native H.264 decoder.
@@ -84,7 +84,7 @@ export function attachStream(video:HTMLVideoElement, url:string, sync:()=>void, 
       return queue;
     };
     async function receive(path:string,first:number,limit:number) {
-      const response=await (first===0 && early?early.request:fetch(path,{signal,mode:"same-origin",redirect:"error"}));
+      const response=await (first===0 && early?early.read():fetch(path,{signal,mode:"same-origin",redirect:"error"}));
       if(!response?.ok || !response.body) throw Error("Clip unavailable");
       const reader=response.body.getReader();
       let index=first, offset=0;

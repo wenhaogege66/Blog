@@ -27,9 +27,9 @@ export const metadata: Metadata = {
 };
 
 const restoreTheme = "try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light';if(localStorage.getItem('wenhao-still')==='1')document.documentElement.dataset.still='true'}catch{}";
-// Start the cover alongside CSS. On a normal homepage visit, overlap the
-// first short, low-priority read with hydration. Hand its stream to the
-// player directly, so even a browser without preload-as-fetch reads it once.
+// Start the cover alongside CSS. Give the page and controls a short head
+// start on narrow connections. If the player gets there first, it takes
+// over immediately. Either way there is only one opening request.
 const intro = streams["/motion/pv/edge.mp4"];
 const reserveShots = `if(location.pathname==='/' && !document.documentElement.dataset.still && !matchMedia('(prefers-reduced-motion: reduce)').matches){
   const view=new URLSearchParams(location.search).get('view');
@@ -43,8 +43,14 @@ const reserveShots = `if(location.pathname==='/' && !document.documentElement.da
     if(!document.hidden && !link?.saveData && !link?.effectiveType?.includes('2g') &&
        MS?.isTypeSupported?.('video/mp4; codecs="${intro.codec}"')){
       const path='${intro.start}',controller=new AbortController();
-      window.__firstCut={path,controller,request:fetch(path,{mode:'same-origin',redirect:'error',priority:'low',
-        signal:controller.signal}).catch(()=>null)};
+      let request;
+      const read=()=>request??=fetch(path,{mode:'same-origin',redirect:'error',priority:'low',
+        signal:controller.signal}).catch(()=>null);
+      const cut=window.__firstCut={path,controller,read};
+      setTimeout(()=>{
+        if(window.__firstCut===cut && !document.hidden && location.pathname==='/' &&
+           document.documentElement.dataset.still!=='true' && (!location.hash || location.hash==='#home'))read();
+      },125);
     }
   }
 }`;
