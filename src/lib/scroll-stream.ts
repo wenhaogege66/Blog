@@ -1,6 +1,7 @@
 import streams from "./streams.json";
 
 type Stream = (typeof streams)[keyof typeof streams];
+type InitialRead = {path:string;controller:AbortController;request:Promise<Response|null>};
 
 // A single forward fetch for each part prevents a new network range request
 // for every jump. Scrubbing still uses the browser's native H.264 decoder.
@@ -13,7 +14,10 @@ export function attachStream(video:HTMLVideoElement, url:string, sync:()=>void, 
   if(!MS.isTypeSupported(type)) return;
   const source=new MS();
   const object=URL.createObjectURL(source);
-  const controller=new AbortController();
+  const page=window as Window & {__firstCut?:InitialRead};
+  const early=page.__firstCut?.path===info.start?page.__firstCut:undefined;
+  if(early)delete page.__firstCut;
+  const controller=early?.controller??new AbortController();
   const {signal}=controller;
   let proceed!:()=>void;
   const intent=new Promise<void>(resolve=>{proceed=resolve;});
@@ -80,8 +84,8 @@ export function attachStream(video:HTMLVideoElement, url:string, sync:()=>void, 
       return queue;
     };
     async function receive(path:string,first:number,limit:number) {
-      const response=await fetch(path,{signal,mode:"same-origin",redirect:"error"});
-      if(!response.ok || !response.body) throw Error("Clip unavailable");
+      const response=await (first===0 && early?early.request:fetch(path,{signal,mode:"same-origin",redirect:"error"}));
+      if(!response?.ok || !response.body) throw Error("Clip unavailable");
       const reader=response.body.getReader();
       let index=first, offset=0;
       const length=(i:number)=>info.ends[i]-(i?info.ends[i-1]:0);

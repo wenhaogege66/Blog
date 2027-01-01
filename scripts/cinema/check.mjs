@@ -27,6 +27,11 @@ try{
   await page.goto(base+"/",{waitUntil:"networkidle"});
   await page.waitForSelector('.story[data-ready][data-cinema="pv"]');
   const segmented=loaded.has(streams[catalog[0].url].start);
+  if(segmented){
+    const requests=await page.evaluate(path=>performance.getEntriesByName(new URL(path,location.href).href)
+      .map(r=>r.startTime),streams[catalog[0].url].start);
+    assert.equal(requests.length,1,"The bootstrap and decoder must share one request");
+  }
   assert.deepEqual([...loaded],[segmented?streams[catalog[0].url].start:catalog[0].url]);
   assert.deepEqual(continuations,[],"the opening shot should not fetch its tail at rest");
   if(engine==="chromium")assert(segmented,"Chromium should load the progressive stream");
