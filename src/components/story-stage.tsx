@@ -31,7 +31,15 @@ export default function StoryStage() {
     const panels=Array.from(root.querySelectorAll<HTMLElement>("[data-chapter]"));
     const plates=Array.from(screen.querySelectorAll<HTMLElement>(".plate"));
     const runs=panels.map(p=>p.matches(".shot-run")?p:p.querySelector<HTMLElement>(".shot-run")!);
-    const players=plates.map(p=>createClipPlayer(p,p.querySelector("video")!));
+    const players=plates.map(p=>createClipPlayer(p,p.querySelector("video")!,()=>{
+      lastY=-1;
+      schedule();
+    }));
+    const connection=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection;
+    const conserve=()=>connection?.saveData||connection?.effectiveType?.includes("2g");
+    const prime=()=>{if(!conserve()&&!document.hidden)players[0].warm();};
+    window.addEventListener("wheel",prime,{passive:true,once:true});
+    window.addEventListener("touchmove",prime,{passive:true,once:true});
     const view=new URLSearchParams(location.search).get("view");
     const allowCinema=view!=="still";
     if (allowCinema && document.documentElement.dataset.reel) {
@@ -101,7 +109,8 @@ export default function StoryStage() {
         const layer=shown?"shown":i===base+1?"soon":"off";
         if (plate.dataset.layer!==layer) plate.dataset.layer=layer;
         const frame=i===active?focus:sampleShot(shots[i],y,height,selected.current[i]);
-        const warm=i===base+1 && markers[i].top-y<height*1.42;
+        const warm=i===base+1 && !conserve() && players[base].buffered() &&
+          y>markers[base].top+1 && markers[i].top-y<height*1.78;
         const exposed=incoming || (shown && reveal<.99);
         players[i].seek(selected.current[i],frame.progress,exposed,warm,stop||!cinema);
         if(!shown) return;
@@ -162,6 +171,8 @@ export default function StoryStage() {
       window.removeEventListener("scroll",schedule);
       window.removeEventListener("resize",recalculate);
       window.removeEventListener("pageshow",recalculate);
+      window.removeEventListener("wheel",prime);
+      window.removeEventListener("touchmove",prime);
       lights.dispose();
       players.forEach(player=>player.dispose());
       floor.inert=false;

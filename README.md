@@ -70,6 +70,10 @@ pnpm start --hostname 127.0.0.1 --port 3198
 
 默认背景在 `public/motion/pv/`，四段 H.264 影片都无声，每秒 24 帧，每 5 帧设一个关键帧，另附首帧 WebP。三段为 1920 × 1080，《纵横宇宙》裁去上下黑边后为 1920 × 796。首次打开只请求当前一幕的视频，临近切换时再预载下一幕。
 
+`pnpm dev` 和 `pnpm build` 会先运行 `scripts/cinema/segments.mjs`。它只重新封装现有视频，不改动媒体样本。浏览器支持 Media Source 时，首页先取 30 帧，开始滑动再读余下内容。当前一幕缓冲完成后才能预取下一幕，省流量模式不预取。弱网快滑时，如果停下的位置还没下载到，播放器可单独请求目标附近的 5 帧。分段文件使用带内容摘要的路径，浏览器不支持分段或分段加载失败时仍能读取原 MP4。
+
+片段索引 `src/lib/streams.json` 由构建脚本生成。更换原 MP4 后一并更新索引。浏览器回归检查运行 `SITE=http://127.0.0.1:3198 ENGINE=webkit PHONE=1 node scripts/cinema/check.mjs`，按本地端口设置 `SITE`。测试覆盖正反向逐帧取景、本地换片、恢复及关闭动画。
+
 重剪用到 FFmpeg、ffprobe 和本机 `source-media/pv/` 里的四个原文件。各编号子目录只放一个对应版本的 MP4。原文件不在 Git 中，也不放进 `public/`。运行 `node scripts/cinema/highlights.mjs` 生成四段视频、封面和 `src/lib/highlights.json`。指定 `edge`、`spider`、`titan` 或 `blade` 可以只重剪一幕。更换原片版本后要重新核对脚本中的帧号，范围包含起点，不含终点。
 
 脚本中的 `tail` 表示标题开始移出时还剩几帧，`tracking` 记录单个镜头里人物的横向位置。取景按实际解码出的帧计算，倒滚时也能跟上。调整后先运行 `pnpm test:scroll`，再构建并检查浏览器里的构图和停帧。

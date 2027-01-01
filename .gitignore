@@ -46,3 +46,6 @@ next-env.d.ts
 
 # Local originals, outside the public site and future commits
 /source-media/
+
+# Derived, content-addressed fragments. Rebuilt from the checked-in MP4s.
+/public/motion/stream/

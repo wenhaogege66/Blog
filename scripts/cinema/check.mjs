@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync } from "node:fs";
 
 const catalog=JSON.parse(readFileSync(new URL("../../src/lib/highlights.json",import.meta.url),"utf8"));
+const streams=JSON.parse(readFileSync(new URL("../../src/lib/streams.json",import.meta.url),"utf8"));
 const scores=catalog.map(({key})=>["m4a","mp3"].find(ext=>
   existsSync(new URL("../../public/motion/pv/"+key+"."+ext,import.meta.url))
 ));
@@ -14,17 +15,21 @@ const base=process.env.SITE||"http://127.0.0.1:3198";
 const browser=await pw[engine].launch(engine==="chromium"?{args:["--enable-gpu","--use-angle=metal"]}:{});
 const viewport=process.env.PHONE?{width:390,height:844}:{width:1440,height:900};
 const page=await browser.newPage({viewport,hasTouch:!!process.env.PHONE,reducedMotion:"no-preference"});
-const errors=[],loaded=new Set(),outside=[],audioRequests=[];
+const errors=[],loaded=new Set(),outside=[],audioRequests=[],continuations=[];
 page.on("pageerror",e=>errors.push(e.message));
 page.on("request",req=>{
   if(req.url().endsWith(".mp4")) loaded.add(new URL(req.url()).pathname);
+  if(req.url().endsWith(".m4s")) continuations.push(new URL(req.url()).pathname);
   if(/\.(mp3|m4a)$/.test(req.url()))audioRequests.push(req.url());
   if(/^https?:/.test(req.url()) && new URL(req.url()).origin!==new URL(base).origin) outside.push(req.url());
 });
 try{
   await page.goto(base+"/",{waitUntil:"networkidle"});
   await page.waitForSelector('.story[data-ready][data-cinema="pv"]');
-  assert.deepEqual([...loaded],[catalog[0].url]);
+  const segmented=loaded.has(streams[catalog[0].url].start);
+  assert.deepEqual([...loaded],[segmented?streams[catalog[0].url].start:catalog[0].url]);
+  assert.deepEqual(continuations,[],"the opening shot should not fetch its tail at rest");
+  if(engine==="chromium")assert(segmented,"Chromium should load the progressive stream");
   const layers=await page.locator(".flux").evaluate(c=>({...c.dataset}));
   assert(layers.depth||layers.prism,"3D or canvas fallback expected");
   const videos=await page.locator("video.shot-film").count();
@@ -34,7 +39,7 @@ try{
   assert(links.every(([,target,rel])=>target==="_blank"&&rel.includes("noopener")&&rel.includes("noreferrer")));
   assert.equal(await page.locator("iframe").count(),0);
   console.log(engine,viewport,layers);
-  const samples=await page.evaluate(async clips=>{
+  const samples=await page.evaluate(async ({clips,streams})=>{
     const results=[];
     const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve));
     const surface=document.createElement("canvas");
@@ -71,7 +76,9 @@ try{
       };
       const a=await seek(.12);
       if(plate.querySelector(".keyframe").getBoundingClientRect().width) throw Error("artwork obscures "+key);
-      if(!video.currentSrc.endsWith(url)||video.videoWidth!==1920||Math.abs(video.duration-frames/24)>.002)
+      const streamed=video.currentSrc.startsWith("blob:") &&
+        performance.getEntriesByName(new URL(streams[url].start,location.href).href).length>0;
+      if((!video.currentSrc.endsWith(url)&&!streamed)||video.videoWidth!==1920||Math.abs(video.duration-frames/24)>.002)
         throw Error("incorrect film "+key);
       const bounds=video.getBoundingClientRect();
       const minHeight=plate.dataset.shot==="lucy"?Math.min(innerWidth*.72,innerHeight*.5):innerHeight*.5;
@@ -92,7 +99,7 @@ try{
       results.push({scene:el.dataset.chapter,a,b,c,fixed,back,first,rapid});
     }
     return results;
-  },catalog);
+  },{clips:catalog,streams});
   for(const {scene,a,b,c,fixed,back,first,rapid} of samples) {
     assert(a[0]<b[0] && b[0]<c[0]);
     assert.equal(new Set([a[1],b[1],c[1]]).size,3);
@@ -103,6 +110,7 @@ try{
     console.log(scene,[a,b,c,fixed,back,first].map(s=>s[0].toFixed(3)).join(" → "),"pixel check ok");
   }
   assert.equal(loaded.size,4);
+  if(segmented)assert.deepEqual(continuations,[streams[catalog[0].url].rest]);
   assert.deepEqual(audioRequests,[],"no audio transfer before opting in");
   assert.equal(await page.locator(".scene-audio").count(),scores[3]?1:0);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -144,7 +152,9 @@ try{
   await modal.locator(".clip-done").click();
   await page.waitForFunction(time=>{
     const v=document.querySelectorAll(".shot-film")[3];
-    return v.src.endsWith("/motion/pv/blade.mp4") && !v.seeking && Math.abs(v.currentTime-time)<.012;
+    return !v.closest(".plate").hasAttribute("data-local") &&
+      (v.src.endsWith("/motion/pv/blade.mp4")||v.src.startsWith("blob:")) &&
+      v.readyState>=2 && !v.seeking && Math.abs(v.currentTime-time)<.012;
   },lastTime);
   assert(!await page.locator(".keyframe").last().isVisible());
   assert(await page.locator(".official-trailer").last().isVisible());
@@ -180,6 +190,45 @@ try{
   assert.deepEqual(outside,[]);
   console.log("static artwork, comparison views and no third-party media loads ok");
   assert.deepEqual(errors,[]);
+  if(engine==="chromium"){
+    for(const mode of ["native","broken-part","save-data","reduced"]){
+      const p=await browser.newPage({viewport,reducedMotion:mode==="reduced"?"reduce":"no-preference"});
+      const seen=new Set(),issues=[];
+      p.on("pageerror",e=>issues.push(e.message));
+      p.on("request",r=>{if(r.url().startsWith(base+"/motion/"))seen.add(new URL(r.url()).pathname);});
+      if(mode==="native")await p.addInitScript(()=>{
+        for(const key of ["MediaSource","ManagedMediaSource"])Object.defineProperty(window,key,{value:undefined});
+      });
+      if(mode==="broken-part")await p.route("**/*.m4s",r=>r.fulfill({status:503,body:"unavailable"}));
+      if(mode==="save-data")await p.addInitScript(()=>{
+        Object.defineProperty(navigator,"connection",{value:{saveData:true,effectiveType:"4g"}});
+      });
+      await p.goto(base+"/",{waitUntil:"networkidle"});
+      if(mode==="reduced"){
+        assert.equal(await p.locator(".shot-film[src]").count(),0);
+      } else {
+        await p.waitForSelector('.plate[data-movie="ready"]',{state:"attached"});
+        await p.evaluate(()=>{
+          const run=document.getElementById("home");
+          scrollTo({top:.83*(run.offsetHeight-run.firstElementChild.offsetHeight),behavior:"instant"});
+        });
+        await p.waitForFunction(()=>{
+          const v=document.querySelector(".shot-film");
+          return v.readyState>=2&&!v.seeking&&v.currentTime>3.4&&v.closest(".plate").dataset.movie==="ready";
+        });
+        if(mode==="save-data"){
+          assert(!seen.has(streams[catalog[1].url].start));
+          assert(!seen.has(catalog[1].url));
+        } else {
+          assert(seen.has(catalog[0].url));
+          assert.equal(seen.has(streams[catalog[0].url].rest),mode==="broken-part");
+        }
+      }
+      assert.deepEqual(issues,[]);
+      await p.close();
+    }
+    console.log("native playback, failed segment fallback, save-data and reduced motion ok");
+  }
 }finally{
   await browser.close();
 }
